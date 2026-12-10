@@ -42,3 +42,8 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Dados pessoais: faturas do banco e backups do app nunca vão para o repositório
+*.ofx
+*.OFX
+saldo-backup-*.json

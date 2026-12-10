@@ -39,7 +39,11 @@
         autocomplete="off"
         [value]="descricao()"
         (input)="descricao.set(campoDescricao.value)"
+        (change)="aplicarRegra()"
       />
+      @if (textoDaRegra()) {
+        <p class="rotulo erro">Preenchido pela regra "{{ textoDaRegra() }}".</p>
+      }
       @if (tentouSalvar() && erros().descricao) {
         <p class="texto-erro erro">{{ erros().descricao }}</p>
       }
@@ -92,6 +96,7 @@
             #campoParcelas
             id="compra-parcelas"
             class="form-select"
+            [disabled]="veioDoBanco()"
             (change)="parcelas.set(+campoParcelas.value)"
           >
             @for (n of opcoesParcelas; track n) {
@@ -109,6 +114,7 @@
             #campoCartao
             id="compra-cartao"
             class="form-select"
+            [disabled]="veioDoBanco()"
             (change)="cartaoId.set(campoCartao.value)"
           >
             @for (cartao of cadastros.cartoes(); track cartao.id) {

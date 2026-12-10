@@ -50,5 +50,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./telas/parcelas-futuras/parcelas-futuras').then((m) => m.ParcelasFuturas),
   },
+  {
+    path: 'mais/regras',
+    title: 'Regras automáticas',
+    loadComponent: () => import('./telas/mais/regras').then((m) => m.Regras),
+  },
+  {
+    path: 'importar',
+    title: 'Importar OFX',
+    loadComponent: () => import('./telas/importar-ofx/importar-ofx').then((m) => m.ImportarOfx),
+  },
   { path: '**', redirectTo: '' },
 ];

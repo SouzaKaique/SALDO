@@ -31,6 +31,9 @@
         <p class="rotulo categoria">
           <app-icone [nome]="categoria().icone" [tamanho]="16" /> {{ categoria().nome }}
         </p>
+        @if (lancamento().memo; as memo) {
+          <p class="rotulo">No banco: {{ memo }}</p>
+        }
         @if (item().compra?.observacao; as observacao) {
           <p>{{ observacao }}</p>
         }

@@ -55,6 +55,22 @@ Abra uma vez com internet e espere uns 10 segundos: é o tempo de o app se guard
 2. Abra `http://localhost:4300` no Chrome em janela anônima.
 3. F12 > Lighthouse > Mobile > Analyze page load.
 
+## Importar a fatura (OFX)
+
+Mais > Importar OFX. O arquivo é lido no próprio aparelho. Pode importar a mesma fatura quantas
+vezes quiser: só entram as novidades. Arquivos `.ofx` e backups estão no `.gitignore`, porque têm
+dados pessoais e não devem ir para o GitHub.
+
+O que aprendemos com um arquivo real do Nubank (`dominio/ofx-parser.ts` e `conciliacao.ts`):
+
+- O `FITID` **não é único**: uma compra e o IOF ou o estorno dela dividem o mesmo código. O app
+  identifica cada item por `FITID` + descrição e usa a repetição para ligar um ao outro.
+- O cabeçalho diz Windows-1252, mas o texto vem em UTF-8. O leitor testa UTF-8 primeiro.
+- Da parcela 2 em diante, a data é a do início da fatura. A data real parece estar no começo do
+  `FITID`; como isso não é documentado, só é usada se fizer sentido.
+- Créditos que chegam antes do pagamento aparecem no arquivo, mas não no total do banco. Se a
+  diferença for exatamente a soma deles, o app sugere a fatura anterior.
+
 ## Organização
 
 | Pasta | Papel |
@@ -86,6 +102,12 @@ mudança e atualiza um signal → os `computed()` da `estado` recalculam → a t
 - O limite por categoria conta só a minha parte no cartão; gastos fixos ficam de fora.
 - O saldo previsto usa só o que já está lançado, sem estimar compras novas.
 - Deslizar no resumo da fatura troca de mês; deslizar numa compra anula ou divide.
+- O que veio do OFX fica na fatura que o banco informou, mesmo se a data for editada.
+- Importar cria só as parcelas que faltam (3/4 cria a 3 e a 4). As próximas ficam como "prevista"
+  até o banco confirmar.
+- Sem regra, a importação repete a última categoria daquela descrição, mas nunca a divisão.
+- Entre várias regras que servem, vale a de texto mais longo.
+- Só a última importação pode ser desfeita.
 
 ## Cuidados de desempenho
 
@@ -101,5 +123,5 @@ mudança e atualiza um signal → os `computed()` da `estado` recalculam → a t
 - [x] **2.** % comprometido e faixas de alerta, limite por categoria, próximos meses com saldo
   previsto, mensagem de cobrança e chave Pix, gestos de deslizar, uso offline (service worker),
   passada de animações e desempenho.
-- [ ] **3.** Importação de OFX (precisa de um arquivo real antes), regras automáticas, assinaturas
-  recorrentes, relatório mensal, busca global.
+- [x] **3A.** Importação de OFX com pré-visualização, conciliação e desfazer; regras automáticas.
+- [ ] **3B.** Assinaturas recorrentes, relatório mensal, busca global.

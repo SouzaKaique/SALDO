@@ -26,10 +26,12 @@ export class Mais {
   private readonly toasts = inject(ToastService);
 
   protected readonly paginas = [
-    { rota: 'cartoes', nome: 'Cartões', icone: 'credit-card' },
-    { rota: 'renda', nome: 'Renda e gastos fixos', icone: 'wallet2' },
-    { rota: 'categorias', nome: 'Categorias e limites', icone: 'tag' },
-    { rota: 'alertas', nome: 'Alertas e cobrança', icone: 'bell' },
+    { rota: '/importar', nome: 'Importar OFX', icone: 'upload' },
+    { rota: '/mais/cartoes', nome: 'Cartões', icone: 'credit-card' },
+    { rota: '/mais/renda', nome: 'Renda e gastos fixos', icone: 'wallet2' },
+    { rota: '/mais/categorias', nome: 'Categorias e limites', icone: 'tag' },
+    { rota: '/mais/regras', nome: 'Regras automáticas', icone: 'sliders' },
+    { rota: '/mais/alertas', nome: 'Alertas e cobrança', icone: 'bell' },
   ];
   protected readonly temas: { id: Tema; nome: string }[] = [
     { id: 'escuro', nome: 'Escuro' },

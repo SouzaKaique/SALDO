@@ -1,0 +1,137 @@
+<app-sheet [titulo]="titulo()" (fechado)="fechado.emit()">
+  <div class="resumo">
+    <span class="valor valor-principal">{{ formatarBRL(item().valorCentavos) }}</span>
+    <p class="rotulo">{{ formatarData(item().data) }} · no banco: {{ item().ofx.memo }}</p>
+    @if (item().parcela; as parcela) {
+      @if (parcela.numero < parcela.total && editavel()) {
+        <p class="rotulo">O app também cria as parcelas que faltam nas próximas faturas.</p>
+      }
+    }
+  </div>
+
+  @if (passoInicial() !== 'editar') {
+    <app-escolher-pessoa (escolhida)="escolherPessoa($event)" />
+  } @else {
+    @if (item().situacao === 'manual') {
+      <div class="grupo">
+        <p>
+          Parece ser <strong>{{ item().descricao }}</strong>, que já está no app.
+        </p>
+        <div class="chips" role="radiogroup" aria-label="É a mesma compra?">
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            [attr.aria-checked]="!separar()"
+            (click)="separar.set(false)"
+          >
+            É a mesma
+          </button>
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            [attr.aria-checked]="separar()"
+            (click)="separar.set(true)"
+          >
+            É outra compra
+          </button>
+        </div>
+        <p class="rotulo">
+          {{
+            separar()
+              ? 'Ela passa para "Compras novas", onde dá para dividir.'
+              : 'Fica uma só, com o nome e a divisão que você já tinha colocado.'
+          }}
+        </p>
+      </div>
+    }
+
+    @if (destinos().length) {
+      <div class="grupo">
+        <p class="form-label">Fatura que este crédito abateu</p>
+        <div class="chips" role="radiogroup" aria-label="Fatura">
+          @for (opcao of destinos(); track opcao) {
+            <button
+              type="button"
+              class="chip"
+              role="radio"
+              [attr.aria-checked]="opcao === destino()"
+              (click)="destino.set(opcao)"
+            >
+              {{ formatarRef(opcao) }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (editavel()) {
+      <div>
+        <label class="form-label" for="previa-descricao">Descrição</label>
+        <input
+          #campoDescricao
+          id="previa-descricao"
+          class="form-control"
+          autocomplete="off"
+          [value]="descricao()"
+          (input)="descricao.set(campoDescricao.value)"
+        />
+      </div>
+      @if (item().segueCompra) {
+        <p class="rotulo">A categoria e a divisão seguem as da compra a que ele pertence.</p>
+      } @else {
+        <div>
+          <label class="form-label" for="previa-categoria">Categoria</label>
+          <select
+            #campoCategoria
+            id="previa-categoria"
+            class="form-select"
+            (change)="categoriaId.set(campoCategoria.value)"
+          >
+            @for (categoria of cadastros.categorias(); track categoria.id) {
+              <option [value]="categoria.id" [selected]="categoria.id === categoriaId()">
+                {{ categoria.nome }}
+              </option>
+            }
+          </select>
+        </div>
+        <app-divisao-editor [total]="item().totalDividido" [(definicao)]="divisao" />
+        <label class="marcar">
+          <input
+            #campoRegra
+            type="checkbox"
+            [checked]="criarRegra()"
+            (change)="criarRegra.set(campoRegra.checked)"
+          />
+          <span>
+            Fazer sempre assim
+            <span class="rotulo">quando vier "{{ item().base }}"</span>
+          </span>
+        </label>
+      }
+    }
+
+    <label class="marcar">
+      <input
+        #campoIncluir
+        type="checkbox"
+        [checked]="incluir()"
+        (change)="incluir.set(campoIncluir.checked)"
+      />
+      <span>Importar este lançamento</span>
+    </label>
+  }
+
+  @if (passoInicial() === 'editar') {
+    <button
+      rodape
+      type="button"
+      class="btn btn-primary salvar"
+      [disabled]="incluir() && !divisaoOk()"
+      (click)="salvar()"
+    >
+      Pronto
+    </button>
+  }
+</app-sheet>

@@ -23,6 +23,7 @@ import { formatarRef, somarMeses } from '../../dominio/datas';
 import { formatarBRL } from '../../dominio/dinheiro';
 import { SO_MINHA, validarDivisao } from '../../dominio/divisao';
 import { CATEGORIA_OUTROS, Compra, DefinicaoDivisao, Lancamento } from '../../dominio/modelos';
+import { regraPara } from '../../dominio/regras';
 import { CadastrosStore } from '../../estado/cadastros.store';
 import { FaturaStore } from '../../estado/fatura.store';
 import { PedidoCompra } from '../../estado/folhas.service';
@@ -72,6 +73,13 @@ export class CompraSheet implements OnInit {
   /** Registro em edição; vazio ao criar. */
   private compraId?: string;
   private lancamentoId?: string;
+  /** Lançamento que veio do OFX: a fatura e as parcelas são as que o banco informou. */
+  protected readonly veioDoBanco = computed(() => {
+    const pedido = this.pedido();
+    if (pedido.tipo !== 'editar') return false;
+    return !!pedido.item.compra?.memo || !!pedido.item.lancamento.fitId;
+  });
+
   /** Compra a que o estorno pertence: ele segue a divisão dela. */
   protected readonly compraDoEstorno = signal<Compra | undefined>(undefined);
 
@@ -90,6 +98,8 @@ export class CompraSheet implements OnInit {
   });
 
   private readonly descricaoEscolhida = signal('');
+  /** Regra usada para preencher a categoria e a divisão. */
+  protected readonly textoDaRegra = signal('');
   private readonly encontradas = consulta(
     () => (this.criando() && this.tipo() === 'compra' ? this.descricao() : ''),
     (texto) => sugerirCompras(texto),
@@ -102,6 +112,7 @@ export class CompraSheet implements OnInit {
   protected readonly previa = computed(() => {
     const cartao = this.cadastros.cartoes().find((c) => c.id === this.cartaoId());
     if (!cartao || !this.data()) return '';
+    if (this.veioDoBanco()) return 'A fatura e as parcelas são as que vieram do banco.';
     const ref = refDaCompra(this.data(), cartao, this.cadastros.faturasDe(cartao.id));
     const vezes = this.tipo() === 'compra' ? this.parcelas() : 1;
     if (vezes === 1) return `Entra na fatura de ${formatarRef(ref)}.`;
@@ -168,6 +179,21 @@ export class CompraSheet implements OnInit {
       this.divisao.set(compra.divisao);
     }
     this.divisaoAberta.set(this.divisao().modo !== 'minha' || this.soEstaParcela());
+  }
+
+  /** Ao sair do campo de descrição. Não mexe no que a pessoa já escolheu. */
+  protected aplicarRegra(): void {
+    if (!this.criando() || this.descricao() === this.descricaoEscolhida()) return;
+    const regra = regraPara(this.descricao(), this.cadastros.regras());
+    if (!regra) return;
+    const semEscolha = this.categoriaId() === CATEGORIA_OUTROS && this.divisao().modo === 'minha';
+    if (!semEscolha) return;
+    if (regra.categoriaId) this.categoriaId.set(regra.categoriaId);
+    if (regra.divisaoPadrao) {
+      this.divisao.set(regra.divisaoPadrao);
+      this.divisaoAberta.set(true);
+    }
+    if (regra.categoriaId || regra.divisaoPadrao) this.textoDaRegra.set(regra.textoContem);
   }
 
   /** Repete a categoria e a divisão usadas da última vez. */

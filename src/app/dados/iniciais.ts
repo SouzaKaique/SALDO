@@ -1,5 +1,5 @@
 import { FAIXAS_PADRAO } from '../dominio/comprometimento';
-import { CATEGORIA_OUTROS, Cartao, Categoria, Config, Renda } from '../dominio/modelos';
+import { CATEGORIA_OUTROS, Cartao, Categoria, Config, Regra, Renda } from '../dominio/modelos';
 
 export const CARTAO_INICIAL: Cartao = {
   id: 'nubank',
@@ -64,3 +64,18 @@ export const CATEGORIAS_INICIAIS: Categoria[] = [
   { id: 'educacao', nome: 'Educação', icone: 'book', cor: '#3F9C9C' },
   { id: CATEGORIA_OUTROS, nome: 'Outros', icone: 'tag', cor: '#9FB3C8' },
 ];
+
+/** Só categorias, nunca divisão. Tudo pode ser mudado em Mais > Regras automáticas. */
+const REGRAS_POR_CATEGORIA: Record<string, string[]> = {
+  transporte: ['uber', '99 - nupay', '99app', '99*', 'posto'],
+  alimentacao: ['ifd*', 'ifood', 'uber eats', 'acai', 'padaria', 'restaurante', 'lanche'],
+  mercado: ['supermercado', 'atacad', 'hortifruti'],
+  saude: ['drogasil', 'droga raia', 'drogaria', 'farmacia'],
+  compras: ['amazon', 'tiktok', 'shopee', 'mercado livre', 'magalu'],
+  assinaturas: ['netflix', 'spotify', 'disney', 'claude', 'openai', 'google one', 'meli+'],
+};
+
+export const REGRAS_INICIAIS: Regra[] = Object.entries(REGRAS_POR_CATEGORIA).flatMap(
+  ([categoriaId, textos]) =>
+    textos.map((textoContem) => ({ id: `inicial:${textoContem}`, textoContem, categoriaId })),
+);

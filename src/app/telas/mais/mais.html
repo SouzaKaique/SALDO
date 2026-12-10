@@ -4,7 +4,7 @@
   <ul class="limpa card lista-card">
     @for (pagina of paginas; track pagina.rota) {
       <li>
-        <a class="linha" [routerLink]="['/mais', pagina.rota]">
+        <a class="linha" [routerLink]="pagina.rota">
           <app-icone [nome]="pagina.icone" />
           <span class="linha-texto">{{ pagina.nome }}</span>
           <app-icone nome="chevron-right" [tamanho]="16" />

@@ -104,10 +104,12 @@ async function definirVagas(compra: Compra, antes: Foto): Promise<Vaga[]> {
   const antigas = antes.lancamentos
     .filter((l) => l.tipo === 'compra')
     .sort((a, b) => a.numeroParcela - b.numeroParcela);
+  // Se veio do banco, quem diz a fatura é o banco, não a data.
+  const veioDoBanco = antigas.some((l) => l.fitId);
   const mesmoCalendario =
     antigas.length > 0 &&
-    antes.compra?.dataCompra === compra.dataCompra &&
-    antes.compra.cartaoId === compra.cartaoId &&
+    (veioDoBanco || antes.compra?.dataCompra === compra.dataCompra) &&
+    antes.compra?.cartaoId === compra.cartaoId &&
     antes.compra.parcelas === compra.parcelas;
 
   if (mesmoCalendario) {
@@ -117,6 +119,7 @@ async function definirVagas(compra: Compra, antes: Foto): Promise<Vaga[]> {
       ref: l.faturaRef,
       id: l.id,
       fitId: l.fitId,
+      memo: l.memo,
       valor: mesmoTotal ? l.valorCentavos : undefined,
     }));
   }
@@ -125,7 +128,7 @@ async function definirVagas(compra: Compra, antes: Foto): Promise<Vaga[]> {
   const refInicial = refDaCompra(compra.dataCompra, cartao, await faturasDoCartao(cartao.id));
   const vagas = criarVagas(compra.parcelas, refInicial, novoId).map((vaga) => {
     const antiga = antigas.find((l) => l.numeroParcela === vaga.numero);
-    return antiga ? { ...vaga, id: antiga.id, fitId: antiga.fitId } : vaga;
+    return antiga ? { ...vaga, id: antiga.id, fitId: antiga.fitId, memo: antiga.memo } : vaga;
   });
   for (const vaga of vagas) await garantirFatura(cartao, vaga.ref);
   return vagas;
@@ -179,9 +182,11 @@ export async function salvarEstorno(dados: DadosEstorno, id = novoId()): Promise
 
   return comDesfazer({ lancamentoId: id }, async () => {
     const cartao = await exigirCartao(dados.cartaoId);
-    const ref = refDaCompra(dados.data, cartao, await faturasDoCartao(cartao.id));
-    await garantirFatura(cartao, ref);
     const antigo = await db.lancamentos.get(id);
+    const ref = antigo?.fitId
+      ? antigo.faturaRef // veio do banco: a fatura é a que ele disse
+      : refDaCompra(dados.data, cartao, await faturasDoCartao(cartao.id));
+    await garantirFatura(cartao, ref);
     const estorno: Lancamento = {
       id,
       cartaoId: cartao.id,
@@ -192,7 +197,7 @@ export async function salvarEstorno(dados: DadosEstorno, id = novoId()): Promise
       descricao: dados.descricao,
       data: dados.data,
       categoriaId: dados.categoriaId,
-      ...(antigo?.fitId ? { fitId: antigo.fitId } : {}),
+      ...(antigo?.fitId ? { fitId: antigo.fitId, memo: antigo.memo } : {}),
       ...(compraId ? { compraId } : { divisao }),
     };
     await db.lancamentos.put(estorno);
@@ -202,13 +207,13 @@ export async function salvarEstorno(dados: DadosEstorno, id = novoId()): Promise
 }
 
 /** Divisão de um valor que pode ser negativo: os campos da tela são sempre positivos. */
-function partesDe(valor: number, divisao: DefinicaoDivisao): Partes {
+export function partesDe(valor: number, divisao: DefinicaoDivisao): Partes {
   const partes = calcularDivisao(Math.abs(valor), divisao);
   return valor < 0 ? new Map([...partes].map(([id, parte]) => [id, -parte])) : partes;
 }
 
 /** Estorno vinculado acompanha a proporção atual da compra. */
-async function recalcularEstornos(compraId: string): Promise<void> {
+export async function recalcularEstornos(compraId: string): Promise<void> {
   const linhas = await db.lancamentos.where('compraId').equals(compraId).toArray();
   const estornos = linhas.filter((l) => l.tipo === 'estorno');
   if (estornos.length === 0) return;
@@ -323,13 +328,13 @@ function alvoDe({ id, compraId }: Lancamento): Alvo {
   return compraId ? { compraId } : { lancamentoId: id };
 }
 
-async function trocarDivisoes(lancamento: Lancamento, partes: Partes): Promise<void> {
+export async function trocarDivisoes(lancamento: Lancamento, partes: Partes): Promise<void> {
   await db.divisoes.where('lancamentoId').equals(lancamento.id).delete();
   await db.divisoes.bulkPut(montarDivisoes(lancamento, partes));
 }
 
 /** Depois de mexer numa parcela: total da compra = soma do que restou. */
-async function acertarCompra(compraId: string | undefined): Promise<void> {
+export async function acertarCompra(compraId: string | undefined): Promise<void> {
   if (!compraId) return;
   const linhas = await db.lancamentos.where('compraId').equals(compraId).toArray();
   const parcelas = linhas.filter((l) => l.tipo === 'compra');
@@ -344,7 +349,7 @@ function exigirDivisaoValida(total: number, divisao: DefinicaoDivisao): void {
   if (!validarDivisao(total, divisao).ok) throw new Error('A divisão não fecha com o total.');
 }
 
-async function exigirCartao(id: string): Promise<Cartao> {
+export async function exigirCartao(id: string): Promise<Cartao> {
   const cartao = await db.cartoes.get(id);
   if (!cartao) throw new Error('Cartão não encontrado.');
   return cartao;

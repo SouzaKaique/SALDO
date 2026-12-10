@@ -125,7 +125,9 @@ export class PessoaSheet implements OnInit {
   protected async excluir(): Promise<void> {
     const pessoa = this.pessoa()!;
     if (!(await excluirPessoa(pessoa.id))) {
-      this.aviso.set('Esta pessoa tem compras ou recebimentos, então não pode ser excluída.');
+      this.aviso.set(
+        'Esta pessoa tem compras, recebimentos ou regras, então não pode ser excluída.',
+      );
       return;
     }
     this.foiExcluida = true;

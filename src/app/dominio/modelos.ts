@@ -63,6 +63,8 @@ export interface Compra {
   recorrente: boolean;
   observacao?: string;
   divisao: DefinicaoDivisao;
+  /** Nome que o banco usa, sem o "Parcela 2/3". Só em compras que vieram do OFX. */
+  memo?: string;
 }
 
 export type TipoLancamento = 'compra' | 'estorno' | 'pagamento';
@@ -77,7 +79,10 @@ export interface Lancamento {
   /** Positivo em compras, negativo em estornos. */
   valorCentavos: number;
   compraId?: string;
+  /** Código do banco. Só é único junto com o `memo`. */
   fitId?: string;
+  /** Descrição original do banco, guardada mesmo se a compra for renomeada. */
+  memo?: string;
   /** Preenchido quando esta parcela (ou estorno avulso) tem divisão própria. */
   divisao?: DefinicaoDivisao;
   /** Só em estornos, que podem existir sem compra vinculada. */
@@ -133,6 +138,37 @@ export interface Fatura {
   venceEm: DataISO;
   totalOficialCentavos?: number;
   pagaEm?: DataISO;
+}
+
+/** "Descrição contém X" → categoria, divisão e nome novo, cada um opcional. */
+export interface Regra {
+  id: string;
+  textoContem: string;
+  categoriaId?: string;
+  divisaoPadrao?: DefinicaoDivisao;
+  novaDescricao?: string;
+}
+
+/** Registro de uma importação e o necessário para desfazê-la. */
+export interface Importacao {
+  id: string;
+  nomeArquivo: string;
+  cartaoId: string;
+  faturaRef: Ref;
+  /** Data e hora, para saber qual foi a última. */
+  feitaEm: string;
+  qtdNovos: number;
+  qtdDuplicados: number;
+  /** Só a última importação guarda isto. */
+  desfazer?: {
+    comprasCriadas: string[];
+    lancamentosCriados: string[];
+    /** Como estavam as compras e os lançamentos que foram alterados. */
+    compras: Compra[];
+    lancamentos: Lancamento[];
+    divisoes: Divisao[];
+    faturas: Fatura[];
+  };
 }
 
 export type StatusFatura = 'aberta' | 'fechada' | 'paga';

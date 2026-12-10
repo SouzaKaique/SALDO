@@ -1,7 +1,7 @@
 <app-barra-divisao [segmentos]="segmentos()" [total]="baseDaBarra()" />
 
 <div class="chips" role="radiogroup" aria-label="Como dividir">
-  @for (opcao of modos; track opcao.modo) {
+  @for (opcao of modos(); track opcao.modo) {
     <button
       type="button"
       class="chip"

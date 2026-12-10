@@ -16,6 +16,7 @@ export interface Vaga {
   ref: Ref;
   id: string;
   fitId?: string;
+  memo?: string;
   /** Valor já definido; sem ele, o total é dividido em parcelas iguais. */
   valor?: number;
 }
@@ -48,7 +49,7 @@ export function montarLancamentos(compra: Compra, vagas: readonly Vaga[]): Linha
     numeroParcela: vaga.numero,
     valorCentavos: valores[indice],
     compraId: compra.id,
-    ...(vaga.fitId ? { fitId: vaga.fitId } : {}),
+    ...(vaga.fitId ? { fitId: vaga.fitId, memo: vaga.memo } : {}),
   }));
   return {
     lancamentos,

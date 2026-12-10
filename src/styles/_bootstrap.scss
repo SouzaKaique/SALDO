@@ -139,6 +139,12 @@ $utilities: map-get-multiple(
     color: var(--saldo-muted);
     opacity: 1;
   }
+
+  &:disabled {
+    color: var(--saldo-muted);
+    background-color: var(--saldo-surface-2);
+    opacity: 1;
+  }
 }
 
 .form-label {

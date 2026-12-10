@@ -1,4 +1,3 @@
-import 'fake-indexeddb/auto';
 import { lerBackup } from '../dominio/backup';
 import { EU } from '../dominio/modelos';
 import { abaterRecebimentos } from '../dominio/recebimentos';

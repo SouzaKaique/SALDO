@@ -1,0 +1,224 @@
+<div class="tela">
+  <header class="topo">
+    @if (arquivo()) {
+      <button
+        type="button"
+        class="btn btn-icone"
+        aria-label="Escolher outro arquivo"
+        (click)="arquivo.set(null)"
+      >
+        <app-icone nome="chevron-left" />
+      </button>
+    } @else {
+      <a class="btn btn-icone" routerLink="/mais" aria-label="Voltar para Mais">
+        <app-icone nome="chevron-left" />
+      </a>
+    }
+    <h1>Importar OFX</h1>
+    <span></span>
+  </header>
+
+  @if (!arquivo()) {
+    <!-- Sem `accept`: celulares não conhecem .ofx e deixariam o arquivo apagado na lista.
+         O conteúdo é conferido depois de escolher. -->
+    <label
+      class="alvo"
+      [class.arrastando]="arrastando()"
+      (dragover)="$event.preventDefault(); arrastando.set(true)"
+      (dragleave)="arrastando.set(false)"
+      (drop)="soltar($event)"
+    >
+      <app-icone nome="upload" [tamanho]="28" />
+      <strong>{{ lendo() ? 'Lendo o arquivo...' : 'Escolher o arquivo da fatura' }}</strong>
+      <span class="rotulo so-desktop">ou arraste e solte aqui</span>
+      <input #campo type="file" class="visually-hidden" (change)="escolher(campo)" />
+    </label>
+    @if (erro()) {
+      <p class="texto-erro" role="alert">{{ erro() }}</p>
+    }
+    <section class="ajuda">
+      <h2>Como funciona</h2>
+      <p class="rotulo">
+        Exporte a fatura do cartão em OFX no app do banco e escolha o arquivo aqui. Ele é lido no
+        próprio aparelho e não é enviado para lugar nenhum.
+      </p>
+      <p class="rotulo">
+        Pode importar a mesma fatura várias vezes: só entram os lançamentos que ainda não estão no
+        app.
+      </p>
+    </section>
+    @if (ultima(); as u) {
+      <section class="card">
+        <div class="card-body">
+          <h2>Última importação</h2>
+          <p class="rotulo">{{ resumoUltima() }}</p>
+          @if (u.desfazer) {
+            <button
+              type="button"
+              class="btn btn-suave desfazer"
+              (click)="confirmandoDesfazer.set(true)"
+            >
+              Desfazer esta importação
+            </button>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <section class="card">
+      <div class="card-body resumo">
+        <div class="mes">
+          <button
+            type="button"
+            class="btn btn-icone"
+            aria-label="Fatura anterior"
+            (click)="mudarMes(-1)"
+          >
+            <app-icone nome="chevron-left" [tamanho]="16" />
+          </button>
+          <p aria-live="polite">
+            <span class="rotulo">Colocar na fatura de</span>
+            <strong>{{ formatarRef(ref()) }}</strong>
+          </p>
+          <button
+            type="button"
+            class="btn btn-icone"
+            aria-label="Próxima fatura"
+            (click)="mudarMes(1)"
+          >
+            <app-icone nome="chevron-right" [tamanho]="16" />
+          </button>
+        </div>
+        @if (cadastros.cartoes().length > 1) {
+          <div class="chips" role="radiogroup" aria-label="Cartão">
+            @for (opcao of cadastros.cartoes(); track opcao.id) {
+              <button
+                type="button"
+                class="chip"
+                role="radio"
+                [attr.aria-checked]="opcao.id === cartao()?.id"
+                (click)="cartao.set(opcao)"
+              >
+                {{ opcao.nome }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (conferencia().totalBanco !== undefined) {
+          <div class="conferencia">
+            <dl>
+              <div>
+                <dt>Soma dos itens</dt>
+                <dd class="valor">{{ formatarBRL(conferencia().soma) }}</dd>
+              </div>
+              <div>
+                <dt>Total no banco</dt>
+                <dd class="valor">{{ formatarBRL(conferencia().totalBanco!) }}</dd>
+              </div>
+            </dl>
+            @if (conferencia().diferenca === 0) {
+              <p class="texto-ok"><app-icone nome="check-circle" [tamanho]="16" /> Confere.</p>
+            } @else {
+              <p class="texto-alerta">
+                <app-icone nome="exclamation-triangle" [tamanho]="16" />
+                Diferença de
+                <span class="valor">{{ formatarBRL(conferencia().diferenca) }}</span>. Dá para
+                importar mesmo assim.
+              </p>
+            }
+            @if (textoCreditos()) {
+              <p class="rotulo">{{ textoCreditos() }}</p>
+            }
+          </div>
+        }
+        @if (jaImportados()) {
+          <p class="rotulo">
+            {{ jaImportados() }} já {{ jaImportados() === 1 ? 'estava' : 'estavam' }} no app e não
+            {{ jaImportados() === 1 ? 'será repetido' : 'serão repetidos' }}.
+          </p>
+        }
+        @if (ausentes().length) {
+          <details>
+            <summary>
+              {{ ausentes().length }} do app não
+              {{ ausentes().length === 1 ? 'veio' : 'vieram' }} no arquivo
+            </summary>
+            <ul class="rotulo">
+              @for (ausente of ausentes(); track ausente.id) {
+                <li>{{ ausente.texto }}</li>
+              }
+            </ul>
+            <p class="rotulo">Nada será apagado. Se for um engano, exclua na tela Faturas.</p>
+          </details>
+        }
+      </div>
+    </section>
+
+    @for (grupo of grupos(); track grupo.titulo) {
+      <section>
+        <h2>
+          {{ grupo.titulo }} <span class="rotulo quantidade">{{ grupo.itens.length }}</span>
+        </h2>
+        @if (grupo.ajuda) {
+          <p class="rotulo">{{ grupo.ajuda }}</p>
+        }
+        <ul class="limpa card lista-card">
+          @for (item of grupo.itens; track item.indice) {
+            <li>
+              <app-linha-deslizavel
+                [ativa]="podeDividir(item)"
+                (anular)="abrir(item, 'anular')"
+                (dividir)="abrir(item, 'igual')"
+              >
+                <app-item-previa [item]="item" [ref]="ref()" (abrir)="abrir(item)" />
+              </app-linha-deslizavel>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="acao">
+      @if (erro()) {
+        <p class="texto-erro" role="alert">{{ erro() }}</p>
+      }
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!paraImportar().length"
+        (click)="importar()"
+      >
+        {{ botao() }}
+      </button>
+    </div>
+  }
+</div>
+
+@if (itemAberto(); as item) {
+  <app-previa-sheet
+    [item]="item"
+    [passoInicial]="aberto()!.passo"
+    [ref]="ref()"
+    (ajustado)="ajustar(item.indice, $event)"
+    (fechado)="aberto.set(null)"
+  />
+}
+
+@if (confirmandoDesfazer()) {
+  <app-sheet
+    #confirmacao
+    titulo="Desfazer a importação?"
+    (fechado)="confirmandoDesfazer.set(false)"
+  >
+    <p>{{ resumoUltima() }}</p>
+    <p class="texto-alerta">
+      Saem do app as compras que ela criou, junto com as divisões que você fez nelas depois. O que
+      já existia volta a ser como era. Recebimentos não mudam.
+    </p>
+    <button type="button" class="btn btn-perigo" (click)="desfazerUltima(confirmacao)">
+      Desfazer importação
+    </button>
+    <button type="button" class="btn btn-suave" (click)="confirmacao.fechar()">Cancelar</button>
+  </app-sheet>
+}

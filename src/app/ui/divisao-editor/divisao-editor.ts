@@ -29,9 +29,13 @@ export class DivisaoEditor {
   /** Valor a dividir, em centavos e positivo. */
   readonly total = input.required<number>();
   readonly definicao = model.required<DefinicaoDivisao>();
+  /** Numa regra não existe total: some o modo "Valor" e os centavos de cada um. */
+  readonly paraRegra = input(false);
 
   protected readonly EU = EU;
-  protected readonly modos = MODOS;
+  protected readonly modos = computed(() =>
+    this.paraRegra() ? MODOS.filter(({ modo }) => modo !== 'valor') : MODOS,
+  );
   protected readonly novaPessoa = signal<string | null>(null);
   protected readonly modo = computed(() => this.definicao().modo);
   protected readonly comCampos = computed(
@@ -76,7 +80,7 @@ export class DivisaoEditor {
   protected readonly mensagem = computed(() => {
     const { ok, problema, diferenca } = this.validacao();
     if (ok) {
-      if (!this.total() || this.modo() === 'minha') return '';
+      if (!this.total() || this.modo() === 'minha' || this.paraRegra()) return '';
       return this.segmentos()
         .map((s) => `${s.nome} ${formatarBRL(s.valor)}`)
         .join(' · ');

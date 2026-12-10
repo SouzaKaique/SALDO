@@ -7,12 +7,20 @@ import {
   Divisao,
   Fatura,
   GastoFixo,
+  Importacao,
   Lancamento,
   Pessoa,
   Recebimento,
+  Regra,
   Renda,
 } from '../dominio/modelos';
-import { CARTAO_INICIAL, CATEGORIAS_INICIAIS, CONFIG_INICIAL, RENDA_INICIAL } from './iniciais';
+import {
+  CARTAO_INICIAL,
+  CATEGORIAS_INICIAIS,
+  CONFIG_INICIAL,
+  REGRAS_INICIAIS,
+  RENDA_INICIAL,
+} from './iniciais';
 
 /**
  * Banco local (IndexedDB) usado pelo Dexie. Em `stores` só entram a chave e
@@ -34,6 +42,8 @@ export class BancoSaldo extends Dexie {
   gastosFixos!: Table<GastoFixo, string>;
   faturas!: Table<Fatura, [string, string]>;
   config!: Table<Config, string>;
+  regras!: Table<Regra, string>;
+  importacoes!: Table<Importacao, string>;
 
   constructor() {
     super('saldo');
@@ -50,12 +60,22 @@ export class BancoSaldo extends Dexie {
       faturas: '[cartaoId+ref], cartaoId, ref',
       config: 'id',
     });
-    // Roda uma única vez, quando o banco é criado.
+    // Fase 3: importação de OFX. O Dexie atualiza sozinho quem já usava a versão 1;
+    // só é preciso declarar as tabelas que mudaram.
+    this.version(2)
+      .stores({
+        compras: 'id, cartaoId, categoriaId, dataCompra, descricao, memo',
+        regras: 'id, categoriaId',
+        importacoes: 'id, feitaEm',
+      })
+      .upgrade((tx) => tx.table('regras').bulkAdd(REGRAS_INICIAIS));
+    // Roda uma única vez, quando o banco é criado do zero.
     this.on('populate', (tx) => {
       tx.table('cartoes').add(CARTAO_INICIAL);
       tx.table('categorias').bulkAdd(CATEGORIAS_INICIAIS);
       tx.table('rendas').add(RENDA_INICIAL);
       tx.table('config').add(CONFIG_INICIAL);
+      tx.table('regras').bulkAdd(REGRAS_INICIAIS);
     });
   }
 }

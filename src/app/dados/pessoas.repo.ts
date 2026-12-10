@@ -38,12 +38,15 @@ export function recebimentosDaPessoa(pessoaId: string): Promise<Recebimento[]> {
   return db.recebimentos.where('pessoaId').equals(pessoaId).toArray();
 }
 
-/** Só exclui quem não tem compras nem recebimentos. Devolve false se tiver. */
+/** Só exclui quem não tem compras, recebimentos nem regras. Devolve false se tiver. */
 export async function excluirPessoa(id: string): Promise<boolean> {
-  return db.transaction('rw', db.pessoas, db.divisoes, db.recebimentos, async () => {
+  return db.transaction('rw', [db.pessoas, db.divisoes, db.recebimentos, db.regras], async () => {
     const compras = await db.divisoes.where('pessoaId').equals(id).count();
     const recebimentos = await db.recebimentos.where('pessoaId').equals(id).count();
-    if (compras + recebimentos > 0) return false;
+    const regras = await db.regras
+      .filter((r) => !!r.divisaoPadrao?.participantes.some((p) => p.pessoaId === id))
+      .count();
+    if (compras + recebimentos + regras > 0) return false;
     await db.pessoas.delete(id);
     return true;
   });

@@ -1,4 +1,5 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { atualizarFatura } from '../../dados/faturas.repo';
 import { ItemFatura } from '../../dados/compras.repo';
 import { formatarData, formatarRef } from '../../dominio/datas';
@@ -60,6 +61,7 @@ const STATUS = { aberta: 'Aberta', fechada: 'Fechada', paga: 'Paga' };
     ItemFaturaLinha,
     LinhaDeslizavel,
     ListaSuave,
+    RouterLink,
     ValorAnimado,
   ],
   templateUrl: './faturas.html',

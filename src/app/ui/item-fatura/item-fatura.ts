@@ -63,6 +63,8 @@ export class ItemFaturaLinha {
     if (lancamento.tipo === 'estorno') partes.push('estorno');
     else if (compra && compra.parcelas > 1) {
       partes.push(`${lancamento.numeroParcela}/${compra.parcelas}`);
+      // Criada pela importação; o banco ainda não confirmou.
+      if (compra.memo && !lancamento.fitId) partes.push('prevista');
     }
     if (this.pessoaId()) partes.push(`fatura ${formatarRef(lancamento.faturaRef)}`);
     return partes.join(' · ');

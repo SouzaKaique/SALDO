@@ -1,0 +1,94 @@
+<div class="tela">
+  <header class="topo">
+    <a class="btn btn-icone" routerLink="/mais" aria-label="Voltar para Mais">
+      <app-icone nome="chevron-left" />
+    </a>
+    <h1>Regras automáticas</h1>
+    <button type="button" class="btn btn-icone" aria-label="Nova regra" (click)="abrir()">
+      <app-icone nome="plus-lg" />
+    </button>
+  </header>
+  <p class="rotulo">
+    Valem ao importar um OFX e ao cadastrar uma compra. Não mudam o que já está no app. Se mais de
+    uma servir, vale a de texto mais longo.
+  </p>
+
+  <ul class="limpa card lista-card">
+    @for (linha of regras(); track linha.regra.id) {
+      <li>
+        <button type="button" class="linha" (click)="abrir(linha.regra)">
+          <span class="linha-texto">
+            Contém "{{ linha.regra.textoContem }}"
+            <span class="rotulo bloco">{{ linha.resumo }}</span>
+          </span>
+          <app-icone nome="chevron-right" [tamanho]="16" />
+        </button>
+      </li>
+    } @empty {
+      <li class="linha rotulo">Nenhuma regra.</li>
+    }
+  </ul>
+</div>
+
+@if (edicao(); as regra) {
+  <app-sheet [titulo]="existe() ? 'Editar regra' : 'Nova regra'" (fechado)="edicao.set(null)">
+    <div>
+      <label class="form-label" for="regra-texto">Quando a descrição contém</label>
+      <input
+        #texto
+        id="regra-texto"
+        class="form-control"
+        autocomplete="off"
+        autocapitalize="off"
+        [value]="regra.textoContem"
+        (input)="mudar({ textoContem: texto.value })"
+      />
+      <p class="rotulo ajuda">Acentos e maiúsculas não fazem diferença.</p>
+    </div>
+    <div>
+      <label class="form-label" for="regra-categoria">Categoria</label>
+      <select
+        #categoria
+        id="regra-categoria"
+        class="form-select"
+        (change)="mudar({ categoriaId: categoria.value || undefined })"
+      >
+        <option value="" [selected]="!regra.categoriaId">Não mudar</option>
+        @for (c of cadastros.categorias(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === regra.categoriaId">{{ c.nome }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="regra-nome">Trocar o nome por (opcional)</label>
+      <input
+        #nome
+        id="regra-nome"
+        class="form-control"
+        autocomplete="off"
+        [value]="regra.novaDescricao ?? ''"
+        (input)="mudar({ novaDescricao: nome.value })"
+      />
+      <p class="rotulo ajuda">Só ao importar. O nome do banco continua guardado.</p>
+    </div>
+    <div class="grupo">
+      <p class="form-label">Divisão</p>
+      <app-divisao-editor [total]="TOTAL_EXEMPLO" [paraRegra]="true" [(definicao)]="divisao" />
+    </div>
+    @if (regra.textoContem.trim() && problema()) {
+      <p class="texto-alerta">{{ problema() }}</p>
+    }
+    @if (existe()) {
+      <button type="button" class="btn btn-perigo" (click)="excluir()">Excluir regra</button>
+    }
+    <button
+      rodape
+      type="button"
+      class="btn btn-primary salvar"
+      [disabled]="!regra.textoContem.trim() || !!problema()"
+      (click)="salvar()"
+    >
+      Salvar
+    </button>
+  </app-sheet>
+}

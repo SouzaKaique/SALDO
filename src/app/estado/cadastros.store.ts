@@ -21,15 +21,25 @@ export class CadastrosStore {
   private readonly dados = consulta(
     () => null,
     async () => {
-      const [cartoes, pessoas, categorias, rendas, gastosFixos, faturas] = await Promise.all([
-        db.cartoes.toArray(),
-        db.pessoas.toArray(),
-        db.categorias.toArray(),
-        db.rendas.toArray(),
-        db.gastosFixos.toArray(),
-        db.faturas.toArray(),
-      ]);
-      return { cartoes, pessoas: pessoas.sort(porNome), categorias, rendas, gastosFixos, faturas };
+      const [cartoes, pessoas, categorias, rendas, gastosFixos, faturas, regras] =
+        await Promise.all([
+          db.cartoes.toArray(),
+          db.pessoas.toArray(),
+          db.categorias.toArray(),
+          db.rendas.toArray(),
+          db.gastosFixos.toArray(),
+          db.faturas.toArray(),
+          db.regras.toArray(),
+        ]);
+      return {
+        cartoes,
+        pessoas: pessoas.sort(porNome),
+        categorias,
+        rendas,
+        gastosFixos,
+        faturas,
+        regras,
+      };
     },
   );
 
@@ -40,6 +50,7 @@ export class CadastrosStore {
   readonly rendas = computed(() => this.dados()?.rendas ?? []);
   readonly gastosFixos = computed(() => this.dados()?.gastosFixos ?? []);
   readonly faturas = computed(() => this.dados()?.faturas ?? []);
+  readonly regras = computed(() => this.dados()?.regras ?? []);
 
   private readonly pessoaPorId = computed(() => new Map(this.pessoas().map((p) => [p.id, p])));
   private readonly categoriaPorId = computed(

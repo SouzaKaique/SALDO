@@ -1,4 +1,4 @@
-export const VERSAO_BACKUP = 1;
+export const VERSAO_BACKUP = 2;
 export const TABELAS = [
   'cartoes',
   'pessoas',
@@ -11,8 +11,13 @@ export const TABELAS = [
   'gastosFixos',
   'faturas',
   'config',
+  'regras',
+  'importacoes',
 ] as const;
 export type NomeTabela = (typeof TABELAS)[number];
+
+/** Versão do backup em que cada tabela nova apareceu. As outras existem desde a 1. */
+const DESDE: Partial<Record<NomeTabela, number>> = { regras: 2, importacoes: 2 };
 
 type Linha = Record<string, unknown>;
 
@@ -20,6 +25,7 @@ export interface Backup {
   app: 'saldo';
   versao: number;
   exportadoEm: string;
+  /** Backups antigos podem não ter as tabelas mais novas. */
   dados: Record<NomeTabela, Linha[]>;
 }
 
@@ -47,6 +53,7 @@ export function lerBackup(texto: string): Backup {
     throw new Error('Este backup foi feito por uma versão mais nova do Saldo.');
   }
   for (const tabela of TABELAS) {
+    if (bruto['versao'] < (DESDE[tabela] ?? 1)) continue;
     const linhas = bruto['dados'][tabela];
     if (!Array.isArray(linhas)) throw new Error(`O backup está incompleto: falta "${tabela}".`);
     for (const linha of linhas) conferirLinha(tabela, linha);
