@@ -1,0 +1,153 @@
+/** Id fixo da pessoa dona do app. */
+export const EU = 'eu';
+/** Categoria que sempre existe e recebe as compras de categorias excluídas. */
+export const CATEGORIA_OUTROS = 'outros';
+
+/** Data no formato AAAA-MM-DD. Como texto, ordena e compara sem problemas de fuso. */
+export type DataISO = string;
+/** Mês no formato AAAA-MM. A fatura é identificada pelo mês de vencimento. */
+export type Ref = string;
+
+export interface Cartao {
+  id: string;
+  nome: string;
+  bandeira: string;
+  /** 0 = limite não informado. */
+  limiteCentavos: number;
+  diaFechamento: number;
+  diaVencimento: number;
+  cor: string;
+}
+
+export interface Pessoa {
+  id: string;
+  nome: string;
+  apelido?: string;
+  telefone?: string;
+  cor: string;
+}
+
+export interface Categoria {
+  id: string;
+  nome: string;
+  icone: string;
+  cor: string;
+  limiteMensalCentavos?: number;
+}
+
+export type ModoDivisao = 'minha' | 'anulada' | 'igual' | 'porcentagem' | 'valor';
+
+export interface Participante {
+  pessoaId: string;
+  /**
+   * Modo 'porcentagem': centésimos de % (50% = 5000).
+   * Modo 'valor': centavos. Nos outros modos não é usado.
+   */
+  valor?: number;
+}
+
+/** O que você escolheu na tela. Os centavos de cada um ficam em `Divisao`. */
+export interface DefinicaoDivisao {
+  modo: ModoDivisao;
+  participantes: Participante[];
+}
+
+export interface Compra {
+  id: string;
+  cartaoId: string;
+  descricao: string;
+  valorTotalCentavos: number;
+  dataCompra: DataISO;
+  categoriaId: string;
+  parcelas: number;
+  recorrente: boolean;
+  observacao?: string;
+  divisao: DefinicaoDivisao;
+}
+
+export type TipoLancamento = 'compra' | 'estorno' | 'pagamento';
+
+/** Uma linha da fatura: uma parcela, um estorno ou um pagamento. */
+export interface Lancamento {
+  id: string;
+  cartaoId: string;
+  faturaRef: Ref;
+  tipo: TipoLancamento;
+  numeroParcela: number;
+  /** Positivo em compras, negativo em estornos. */
+  valorCentavos: number;
+  compraId?: string;
+  fitId?: string;
+  /** Preenchido quando esta parcela (ou estorno avulso) tem divisão própria. */
+  divisao?: DefinicaoDivisao;
+  /** Só em estornos, que podem existir sem compra vinculada. */
+  descricao?: string;
+  data?: DataISO;
+  categoriaId?: string;
+}
+
+/** Quanto cada pessoa paga de um lançamento. A soma é sempre o valor do lançamento. */
+export interface Divisao {
+  id: string;
+  lancamentoId: string;
+  pessoaId: string;
+  cartaoId: string;
+  faturaRef: Ref;
+  valorCentavos: number;
+}
+
+export type FormaRecebimento = 'pix' | 'dinheiro' | 'outro';
+
+export interface Recebimento {
+  id: string;
+  pessoaId: string;
+  valorCentavos: number;
+  data: DataISO;
+  forma: FormaRecebimento;
+  observacao?: string;
+}
+
+export interface Renda {
+  id: string;
+  descricao: string;
+  valorCentavos: number;
+  /** true = entra todo mês (salário); false = só no mês de `data`. */
+  recorrente: boolean;
+  diaRecebimento?: number;
+  data?: DataISO;
+}
+
+export interface GastoFixo {
+  id: string;
+  descricao: string;
+  valorCentavos: number;
+  diaVencimento: number;
+  categoriaId: string;
+}
+
+export interface Fatura {
+  cartaoId: string;
+  ref: Ref;
+  /** Datas gravadas: mudar os dias do cartão não altera faturas antigas. */
+  fechaEm: DataISO;
+  venceEm: DataISO;
+  totalOficialCentavos?: number;
+  pagaEm?: DataISO;
+}
+
+export type StatusFatura = 'aberta' | 'fechada' | 'paga';
+export type Tema = 'escuro' | 'claro' | 'sistema';
+
+/** Em % da renda: até `atencao` é verde, até `perigo` é amarelo, depois vermelho. */
+export interface FaixasAlerta {
+  atencao: number;
+  perigo: number;
+}
+
+export interface Config {
+  id: 'config';
+  tema: Tema;
+  faixasAlerta: FaixasAlerta;
+  chavePix?: string;
+  ultimoBackup?: DataISO;
+}

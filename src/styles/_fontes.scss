@@ -1,0 +1,16 @@
+// Fontes locais, só o conjunto latino e os pesos usados.
+@mixin fonte($familia, $pacote, $peso) {
+  @font-face {
+    font-family: $familia;
+    font-style: normal;
+    font-weight: $peso;
+    font-display: swap;
+    src: url('@fontsource/#{$pacote}/files/#{$pacote}-latin-#{$peso}-normal.woff2') format('woff2');
+  }
+}
+
+@include fonte('Inter', 'inter', 400);
+@include fonte('Inter', 'inter', 500);
+@include fonte('Inter', 'inter', 600);
+@include fonte('Bricolage Grotesque', 'bricolage-grotesque', 600);
+@include fonte('Bricolage Grotesque', 'bricolage-grotesque', 700);

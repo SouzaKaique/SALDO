@@ -1,0 +1,45 @@
+{
+  "name": "saldo",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "previa": "npm run build && node scripts/previa.mjs",
+    "icones": "node scripts/gerar-icones.mjs",
+    "celular": "ng serve --host 0.0.0.0"
+  },
+  "private": true,
+  "packageManager": "npm@11.6.2",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/service-worker": "^22.3.3",
+    "@fontsource/bricolage-grotesque": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "bootstrap": "^5.3.9",
+    "dexie": "^4.4.7",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.0",
+    "bootstrap-icons": "^1.13.2",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  }
+}

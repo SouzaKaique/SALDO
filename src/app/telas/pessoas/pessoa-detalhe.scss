@@ -1,0 +1,50 @@
+.destaque {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.lista-card {
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.bloco {
+  display: block;
+}
+
+table {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: 8px 0;
+    font-weight: 400;
+    text-align: end;
+
+    &:first-child {
+      text-align: start;
+    }
+  }
+
+  thead th {
+    color: var(--saldo-muted);
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--saldo-linha);
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  .rotulo {
+    display: block;
+    font-size: 0.75rem;
+  }
+}

@@ -1,0 +1,158 @@
+<div class="tela">
+  <div class="tela" (appDeslizarMes)="store.mudarMes($event)">
+    <header class="topo">
+      <button
+        type="button"
+        class="btn btn-icone"
+        aria-label="Fatura anterior"
+        (click)="store.mudarMes(-1)"
+      >
+        <app-icone nome="chevron-left" />
+      </button>
+      <h1 aria-live="polite"><span class="visually-hidden">Fatura de </span>{{ mes() }}</h1>
+      <button
+        type="button"
+        class="btn btn-icone"
+        aria-label="Próxima fatura"
+        (click)="store.mudarMes(1)"
+      >
+        <app-icone nome="chevron-right" />
+      </button>
+    </header>
+
+    @if (cadastros.cartoes().length > 1) {
+      <div class="chips" role="radiogroup" aria-label="Cartão">
+        @for (cartao of cadastros.cartoes(); track cartao.id) {
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            [attr.aria-checked]="cartao.id === store.cartao()?.id"
+            (click)="store.irPara(store.ref(), cartao.id)"
+          >
+            {{ cartao.nome }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (store.carregado()) {
+      <section class="card">
+        <div class="card-body resumo">
+          <div>
+            <p class="rotulo">Minha parte</p>
+            <app-valor-animado class="valor-principal" [centavos]="store.minhaParte()" />
+          </div>
+          <app-barra-divisao [segmentos]="store.segmentos()" />
+          <dl>
+            <div>
+              <dt>Total</dt>
+              <dd><app-valor-animado [centavos]="store.total()" /></dd>
+            </div>
+            <div>
+              <dt>Terceiros</dt>
+              <dd><app-valor-animado [centavos]="store.terceiros()" /></dd>
+            </div>
+            <div>
+              <dt>Já recebido</dt>
+              <dd class="texto-ok"><app-valor-animado [centavos]="store.recebido()" /></dd>
+            </div>
+          </dl>
+          <div class="situacao">
+            <p>
+              <strong class="status" [class]="store.status()">{{ statusTexto() }}</strong>
+              <span class="rotulo">{{ datas() }}</span>
+            </p>
+            <button type="button" class="btn btn-suave" (click)="alternarPaga()">
+              {{ store.fatura()?.pagaEm ? 'Reabrir' : 'Marcar como paga' }}
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+  </div>
+
+  @if (store.carregado()) {
+    @if (store.itens().length) {
+      <div class="filtros" role="radiogroup" aria-label="Filtrar compras">
+        @for (f of filtros(); track f.id) {
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            [attr.aria-checked]="f.id === filtro().id"
+            (click)="filtrar(f.id)"
+          >
+            @if (f.cor) {
+              <app-chip-pessoa [nome]="f.nome" [cor]="f.cor" [tamanho]="20" />
+            } @else {
+              {{ f.nome }}
+            }
+          </button>
+        }
+      </div>
+
+      <ul class="limpa card lista-card" [appListaSuave]="mostrados()">
+        @for (item of mostrados(); track item.lancamento.id; let i = $index) {
+          <li
+            [animate.enter]="i < 10 ? 'entra' : ''"
+            [animate.leave]="animarSaida() ? 'sai' : ''"
+            [style.--i]="i"
+          >
+            <app-linha-deslizavel
+              [ativa]="podeDeslizar(item)"
+              (anular)="folhas.lancamento.set({ item, passo: 'anular' })"
+              (dividir)="folhas.lancamento.set({ item, passo: 'igual' })"
+            >
+              <app-item-fatura [item]="item" />
+            </app-linha-deslizavel>
+          </li>
+        } @empty {
+          <li class="nada rotulo">Nenhuma compra com este filtro.</li>
+        }
+      </ul>
+      @if (mostrados().length < visiveis().length) {
+        <div (appCarregarMais)="carregarMais()"></div>
+      }
+
+      <section class="card">
+        <div class="card-body conferir">
+          <div>
+            <h2 id="conferir">Conferir com o banco</h2>
+            <p class="rotulo">Digite o total que aparece no app do banco.</p>
+          </div>
+          <app-campo-valor
+            rotulo="Total da fatura no banco"
+            [centavos]="totalOficial()"
+            (centavosChange)="salvarTotalOficial($event)"
+          />
+          @if (totalOficial()) {
+            <p aria-live="polite">
+              @if (diferenca() === 0) {
+                <span class="texto-ok">Confere com o banco.</span>
+              } @else if (diferenca() > 0) {
+                <span class="texto-alerta">
+                  Faltam <span class="valor">{{ formatarBRL(diferenca()) }}</span> aqui no Saldo.
+                </span>
+              } @else {
+                <span class="texto-alerta">
+                  Há <span class="valor">{{ formatarBRL(-diferenca()) }}</span> a mais aqui no
+                  Saldo.
+                </span>
+              }
+            </p>
+          }
+        </div>
+      </section>
+    } @else {
+      <app-estado-vazio
+        titulo="Nenhuma compra nesta fatura"
+        texto="Adicione a primeira e diga se ela é sua, dividida ou de outra pessoa."
+      >
+        <button type="button" class="btn btn-primary" (click)="folhas.novaCompra()">
+          <app-icone nome="plus-lg" [tamanho]="16" /> Adicionar compra
+        </button>
+      </app-estado-vazio>
+    }
+  }
+</div>

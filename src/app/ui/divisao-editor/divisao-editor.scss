@@ -1,0 +1,35 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pessoa {
+  padding-left: 10px;
+
+  &[aria-pressed='false'] {
+    color: var(--saldo-muted);
+  }
+}
+
+.nova {
+  display: flex;
+  gap: 8px;
+}
+
+.campos {
+  display: grid;
+  gap: 8px;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr 160px;
+    gap: 12px;
+    align-items: center;
+  }
+}
+
+.mensagem {
+  font-size: 0.9375rem;
+  white-space: normal;
+}

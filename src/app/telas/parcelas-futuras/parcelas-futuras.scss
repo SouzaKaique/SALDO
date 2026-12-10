@@ -1,0 +1,45 @@
+.lista-card {
+  overflow: hidden;
+}
+
+button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 16px;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+}
+
+.saldo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+  justify-content: flex-end;
+}
+
+app-barra-divisao {
+  grid-column: 1 / -1;
+  height: 12px;
+}
+
+.partes {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 4px 16px;
+}
+
+.ponto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+}

@@ -1,0 +1,80 @@
+<app-barra-divisao [segmentos]="segmentos()" [total]="baseDaBarra()" />
+
+<div class="chips" role="radiogroup" aria-label="Como dividir">
+  @for (opcao of modos; track opcao.modo) {
+    <button
+      type="button"
+      class="chip"
+      role="radio"
+      [attr.aria-checked]="modo() === opcao.modo"
+      (click)="mudarModo(opcao.modo)"
+    >
+      {{ opcao.nome }}
+    </button>
+  }
+</div>
+
+@if (modo() !== 'minha') {
+  <div class="chips" role="group" aria-label="Quem participa">
+    @for (pessoa of opcoes(); track pessoa.id) {
+      <button
+        type="button"
+        class="chip pessoa"
+        [attr.aria-pressed]="pessoa.escolhida"
+        (click)="alternar(pessoa.id)"
+      >
+        <app-chip-pessoa [nome]="pessoa.nome" [cor]="pessoa.cor" />
+      </button>
+    }
+    @if (novaPessoa() === null) {
+      <button type="button" class="chip" (click)="novaPessoa.set('')">
+        <app-icone nome="person-plus" [tamanho]="16" /> Nova pessoa
+      </button>
+    }
+  </div>
+
+  @if (novaPessoa() !== null) {
+    <div class="nova">
+      <input
+        #nome
+        class="form-control"
+        aria-label="Nome da nova pessoa"
+        placeholder="Nome"
+        autofocus
+        [value]="novaPessoa()"
+        (input)="novaPessoa.set(nome.value)"
+        (keydown.enter)="$event.preventDefault(); criarPessoa()"
+      />
+      <button type="button" class="btn btn-suave" (click)="criarPessoa()">Adicionar</button>
+    </div>
+  }
+}
+
+@if (comCampos()) {
+  <ul class="limpa campos">
+    @for (linha of linhas(); track linha.id) {
+      <li>
+        <app-chip-pessoa [nome]="linha.nome" [cor]="linha.cor" />
+        @if (modo() === 'porcentagem') {
+          <app-campo-porcentagem
+            [rotulo]="'Porcentagem de ' + linha.nome"
+            [centesimos]="linha.valor"
+            (centesimosChange)="mudarValor(linha.id, $event)"
+          />
+        } @else {
+          <app-campo-valor
+            [rotulo]="'Valor de ' + linha.nome"
+            [centavos]="linha.valor"
+            (centavosChange)="mudarValor(linha.id, $event)"
+          />
+        }
+      </li>
+    }
+  </ul>
+}
+
+@if (mensagem()) {
+  <p class="mensagem valor" [class.texto-alerta]="!validacao().ok" aria-live="polite">
+    {{ mensagem() }}
+  </p>
+}

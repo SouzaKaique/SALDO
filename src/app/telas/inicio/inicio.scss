@@ -1,0 +1,199 @@
+.saldo {
+  h1 {
+    margin-bottom: 4px;
+    font-family: var(--fonte-texto);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--saldo-muted);
+  }
+
+  .valor-principal {
+    display: block;
+    transition: color 280ms linear;
+  }
+
+  > .rotulo {
+    max-width: 60ch;
+  }
+}
+
+.positivo {
+  color: var(--saldo-receive-text);
+}
+
+.negativo {
+  color: var(--saldo-danger-text);
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 16px 0 12px;
+}
+
+dt {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--saldo-muted);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.lembrete {
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 16px;
+  text-decoration: none;
+
+  span {
+    flex: 1;
+  }
+
+  app-icone:first-child {
+    color: var(--saldo-warn-text);
+  }
+}
+
+.grade {
+  display: grid;
+  gap: 16px;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.fatura {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card .topo {
+  min-height: 28px;
+}
+
+.pares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.medio {
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.forte {
+  font-weight: 600;
+}
+
+.limite {
+  padding: 0 16px 16px;
+
+  p {
+    margin-top: 8px;
+  }
+}
+
+.comprometido {
+  max-width: 420px;
+  margin-bottom: 12px;
+
+  p {
+    margin-top: 8px;
+  }
+}
+
+.nivel-ok {
+  color: var(--saldo-receive-text);
+}
+
+.nivel-atencao {
+  color: var(--saldo-warn-text);
+}
+
+.nivel-perigo {
+  color: var(--saldo-danger-text);
+}
+
+.bloco {
+  display: block;
+}
+
+.limites {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.limite-texto {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+
+  .nome {
+    flex: 1;
+  }
+}
+
+.limites p {
+  margin-top: 6px;
+}
+
+.devedor {
+  padding-inline: 0;
+}
+
+.categorias {
+  display: grid;
+  grid-template-columns: minmax(96px, 132px) 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-top: 12px;
+
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 0.875rem;
+  }
+
+  .nome {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.ponto {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+@media (min-width: 768px) {
+  .so-celular {
+    display: none;
+  }
+}

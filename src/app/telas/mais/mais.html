@@ -1,0 +1,72 @@
+<div class="tela">
+  <header class="topo"><h1>Mais</h1></header>
+
+  <ul class="limpa card lista-card">
+    @for (pagina of paginas; track pagina.rota) {
+      <li>
+        <a class="linha" [routerLink]="['/mais', pagina.rota]">
+          <app-icone [nome]="pagina.icone" />
+          <span class="linha-texto">{{ pagina.nome }}</span>
+          <app-icone nome="chevron-right" [tamanho]="16" />
+        </a>
+      </li>
+    }
+  </ul>
+
+  <section>
+    <h2>Tema</h2>
+    <div class="chips" role="radiogroup" aria-label="Tema">
+      @for (tema of temas; track tema.id) {
+        <button
+          type="button"
+          class="chip"
+          role="radio"
+          [attr.aria-checked]="config.config().tema === tema.id"
+          (click)="config.salvar({ tema: tema.id })"
+        >
+          {{ tema.nome }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>Backup</h2>
+    <p class="rotulo">
+      Seus dados ficam só neste aparelho. Salve um arquivo de vez em quando, ou use-o para passar
+      tudo para outro aparelho. {{ ultimoBackup() }}
+    </p>
+    <div class="chips">
+      <button type="button" class="btn btn-suave" (click)="exportar()">
+        <app-icone nome="download" /> Salvar backup
+      </button>
+      <button type="button" class="btn btn-suave" (click)="arquivo.click()">
+        <app-icone nome="upload" /> Restaurar backup
+      </button>
+      <input
+        #arquivo
+        type="file"
+        accept="application/json,.json"
+        hidden
+        aria-label="Arquivo de backup"
+        (change)="escolher(arquivo)"
+      />
+    </div>
+    @if (erro()) {
+      <p class="texto-erro" role="alert">{{ erro() }}</p>
+    }
+  </section>
+</div>
+
+@if (paraRestaurar()) {
+  <app-sheet #confirmacao titulo="Restaurar este backup?" (fechado)="paraRestaurar.set(null)">
+    <p>{{ resumoBackup() }}</p>
+    <p class="texto-alerta">
+      Tudo que está no app agora será substituído. Isso não pode ser desfeito.
+    </p>
+    <button type="button" class="btn btn-perigo" (click)="restaurar(confirmacao)">
+      Substituir meus dados
+    </button>
+    <button type="button" class="btn btn-suave" (click)="confirmacao.fechar()">Cancelar</button>
+  </app-sheet>
+}

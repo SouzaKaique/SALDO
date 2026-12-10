@@ -1,0 +1,140 @@
+<app-sheet [titulo]="titulo()" (fechado)="terminar()">
+  @if (parcelada() && ['anular', 'igual', 'personalizado'].includes(passo())) {
+    <div class="chips" role="radiogroup" aria-label="Aplicar em">
+      <button
+        type="button"
+        class="chip"
+        role="radio"
+        [attr.aria-checked]="escopo() === 'todas'"
+        (click)="escopo.set('todas')"
+      >
+        Todas as parcelas
+      </button>
+      <button
+        type="button"
+        class="chip"
+        role="radio"
+        [attr.aria-checked]="escopo() === 'esta'"
+        (click)="escopo.set('esta')"
+      >
+        Só esta ({{ parcela() }})
+      </button>
+    </div>
+  }
+
+  @switch (passo()) {
+    @case ('detalhe') {
+      <div class="resumo">
+        <p class="valor valor-principal">{{ formatarBRL(lancamento().valorCentavos) }}</p>
+        <h3>{{ item().descricao }}</h3>
+        <p class="rotulo">{{ resumo() }}</p>
+        <p class="rotulo categoria">
+          <app-icone [nome]="categoria().icone" [tamanho]="16" /> {{ categoria().nome }}
+        </p>
+        @if (item().compra?.observacao; as observacao) {
+          <p>{{ observacao }}</p>
+        }
+      </div>
+
+      <div>
+        <app-barra-divisao [segmentos]="segmentos()" />
+        <ul class="limpa partes">
+          @for (s of segmentos(); track s.id) {
+            <li>
+              <app-chip-pessoa [nome]="s.nome" [cor]="s.cor" />
+              <span class="valor">{{ formatarBRL(s.valor) }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      @if (estornoVinculado()) {
+        <p class="rotulo">Este estorno segue a divisão da compra.</p>
+      }
+      <div class="acoes">
+        @if (!estornoVinculado()) {
+          <button type="button" class="btn btn-suave" (click)="passo.set('anular')">
+            <app-icone nome="slash-circle" /> Anular
+          </button>
+          <button type="button" class="btn btn-suave" (click)="passo.set('igual')">
+            <app-icone nome="people" /> Dividir igual
+          </button>
+          <button type="button" class="btn btn-suave" (click)="personalizar()">
+            <app-icone nome="sliders" /> Personalizar
+          </button>
+          @if (!soMinha()) {
+            <button type="button" class="btn btn-suave" (click)="voltarParaMim()">
+              <app-icone nome="check-circle" /> É só minha
+            </button>
+          }
+        }
+        <button type="button" class="btn btn-suave" (click)="editar()">
+          <app-icone nome="pencil" /> Editar
+        </button>
+        @if (!estorno()) {
+          <button type="button" class="btn btn-suave" (click)="estornar()">
+            <app-icone nome="arrow-return-left" /> Estornar
+          </button>
+        }
+        <button type="button" class="btn btn-perigo" (click)="excluir()">
+          <app-icone nome="trash3" /> Excluir
+        </button>
+      </div>
+    }
+
+    @case ('anular') {
+      <p>
+        <strong>{{ item().descricao }}</strong>,
+        <span class="valor">{{ formatarBRL(totalDividido()) }}</span>
+        <span class="rotulo bloco">Ela sai do seu gasto e vira valor a receber.</span>
+      </p>
+      <app-escolher-pessoa (escolhida)="anularPara($event)" />
+    }
+
+    @case ('igual') {
+      <p>
+        <strong>{{ item().descricao }}</strong>,
+        <span class="valor">{{ formatarBRL(totalDividido()) }}</span>
+        <span class="rotulo bloco">Metade para cada um.</span>
+      </p>
+      <app-escolher-pessoa (escolhida)="dividirCom($event)" />
+      <button type="button" class="btn btn-suave" (click)="personalizar()">
+        <app-icone nome="sliders" /> Mais pessoas ou outra proporção
+      </button>
+    }
+
+    @case ('personalizado') {
+      <app-divisao-editor [total]="totalDividido()" [(definicao)]="divisao" />
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!divisaoOk()"
+        (click)="aplicar(divisao(), 'Divisão salva')"
+      >
+        Salvar divisão
+      </button>
+    }
+
+    @case ('editar') {
+      <button type="button" class="btn btn-suave" (click)="editarEm('todas')">
+        Todas as parcelas
+      </button>
+      <button type="button" class="btn btn-suave" (click)="editarEm('esta')">
+        Só esta parcela ({{ parcela() }})
+      </button>
+    }
+
+    @case ('excluir') {
+      <button type="button" class="btn btn-perigo" (click)="excluirEm('todas')">
+        Todas as parcelas
+      </button>
+      <button type="button" class="btn btn-perigo" (click)="excluirEm('esta')">
+        Só esta parcela ({{ parcela() }})
+      </button>
+    }
+  }
+
+  @if (erro()) {
+    <p class="texto-erro" role="alert">{{ erro() }}</p>
+  }
+</app-sheet>

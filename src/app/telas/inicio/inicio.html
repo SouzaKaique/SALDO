@@ -1,0 +1,210 @@
+<div class="tela">
+  <header class="topo so-celular">
+    <app-logo [comNome]="true" />
+  </header>
+
+  @if (store.carregado()) {
+    <section class="saldo">
+      <h1>Saldo de {{ mes() }}</h1>
+      <app-valor-animado
+        class="valor-principal"
+        [class.positivo]="store.saldo() >= 0"
+        [class.negativo]="store.saldo() < 0"
+        [centavos]="store.saldo()"
+      />
+      <dl>
+        <div>
+          <dt>Renda</dt>
+          <dd><app-valor-animado [centavos]="store.renda()" /></dd>
+        </div>
+        <div>
+          <dt>Minha parte</dt>
+          <dd><app-valor-animado [centavos]="store.minhaParte()" /></dd>
+        </div>
+        <div>
+          <dt>Gastos fixos</dt>
+          <dd><app-valor-animado [centavos]="store.gastosFixos()" /></dd>
+        </div>
+      </dl>
+      @if (store.comprometido(); as c) {
+        <div class="comprometido">
+          <app-medidor
+            [fracao]="c.decimos / 1000"
+            [nivel]="c.nivel"
+            [marcas]="[store.faixas().atencao, store.faixas().perigo]"
+          />
+          <p class="rotulo">
+            <strong class="valor" [class]="'nivel-' + c.nivel">
+              {{ formatarDecimos(c.decimos) }}
+            </strong>
+            da renda comprometida
+            @switch (c.nivel) {
+              @case ('atencao') {
+                · passou do alerta de {{ store.faixas().atencao }}%
+              }
+              @case ('perigo') {
+                · passou do alerta de {{ store.faixas().perigo }}%
+              }
+            }
+          </p>
+        </div>
+      } @else {
+        <p class="rotulo">
+          <a routerLink="/mais/renda">Cadastre sua renda</a> para ver quanto dela está comprometido.
+        </p>
+      }
+      @if (store.faltaReceber() > 0) {
+        <p class="rotulo">
+          Faltam <span class="valor">{{ formatarBRL(store.faltaReceber()) }}</span> dos outros nesta
+          fatura. Se ninguém pagar, seu saldo fica em
+          <strong class="valor">{{ formatarBRL(store.saldoSeNinguemPagar()) }}</strong>.
+        </p>
+      }
+    </section>
+
+    @if (store.lembrarBackup()) {
+      <a class="card lembrete" routerLink="/mais">
+        <app-icone nome="download" />
+        <span>Faz tempo que você não salva um backup dos seus dados.</span>
+        <app-icone nome="chevron-right" [tamanho]="16" />
+      </a>
+    }
+
+    <div class="grade">
+      @for (f of store.faturas(); track f.cartao.id) {
+        <section class="card">
+          <a
+            class="card-body fatura"
+            routerLink="/faturas"
+            (click)="faturaStore.irPara(null, f.cartao.id)"
+          >
+            <div class="topo">
+              <h2>{{ f.cartao.nome }}</h2>
+              <app-icone nome="chevron-right" [tamanho]="16" />
+            </div>
+            <div class="pares">
+              <div>
+                <span class="rotulo">Minha parte</span>
+                <app-valor-animado class="medio" [centavos]="f.minhaParte" />
+              </div>
+              <div>
+                <span class="rotulo">Total da fatura</span>
+                <app-valor-animado class="medio" [centavos]="f.total" />
+              </div>
+            </div>
+            <app-barra-divisao [segmentos]="f.segmentos" />
+            <p class="rotulo">
+              @if (f.status === 'paga') {
+                Fatura paga.
+              } @else {
+                {{ f.diasParaFechar > 0 ? 'Fecha' : 'Fechou' }}
+                {{ descreverDias(f.diasParaFechar) }} ({{ formatarDiaMes(f.fatura.fechaEm) }}) e
+                vence {{ descreverDias(f.diasParaVencer) }} ({{ formatarDiaMes(f.fatura.venceEm) }})
+              }
+            </p>
+          </a>
+          @if (f.cartao.limiteCentavos) {
+            <div class="limite">
+              <app-medidor class="fino" [fracao]="f.fracaoUsada" />
+              <p class="rotulo">
+                Limite: <span class="valor">{{ formatarBRL(f.usado) }}</span> em uso,
+                <span class="valor">{{ formatarBRL(f.cartao.limiteCentavos - f.usado) }}</span>
+                livre
+              </p>
+            </div>
+          }
+        </section>
+      }
+
+      <section class="card">
+        <div class="card-body">
+          <div class="topo">
+            <h2>Quem me deve</h2>
+            <app-valor-animado class="texto-ok forte" [centavos]="store.totalAReceber()" />
+          </div>
+          @if (store.maioresDevedores().length) {
+            <ul class="limpa">
+              @for (r of store.maioresDevedores(); track r.pessoa.id) {
+                <li>
+                  <a class="linha devedor" [routerLink]="['/pessoas', r.pessoa.id]">
+                    <app-chip-pessoa
+                      class="linha-texto"
+                      [nome]="cadastros.nomeDe(r.pessoa.id)"
+                      [cor]="r.pessoa.cor"
+                      [tamanho]="32"
+                    />
+                    <span class="valor">{{ formatarBRL(r.pendente) }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="rotulo">Ninguém deve nada até a fatura de {{ mes() }}.</p>
+          }
+        </div>
+      </section>
+
+      <section class="card">
+        <a class="linha" routerLink="/proximos-meses">
+          <app-icone nome="calendar2-range" />
+          <span class="linha-texto">
+            <strong>Próximos meses</strong>
+            <span class="rotulo bloco">Parcelas já lançadas e saldo previsto</span>
+          </span>
+          <app-icone nome="chevron-right" [tamanho]="16" />
+        </a>
+      </section>
+
+      @if (store.limites().length) {
+        <section class="card">
+          <div class="card-body">
+            <h2>Limites do mês</h2>
+            <ul class="limpa limites">
+              @for (l of store.limites(); track l.id) {
+                <li>
+                  <div class="limite-texto">
+                    <app-icone [nome]="l.icone" [tamanho]="16" />
+                    <span class="nome">{{ l.nome }}</span>
+                    <span class="rotulo">
+                      <strong class="valor" [class]="'nivel-' + l.nivel">{{
+                        formatarBRL(l.gasto)
+                      }}</strong>
+                      de <span class="valor">{{ formatarBRL(l.limite) }}</span>
+                    </span>
+                  </div>
+                  <app-medidor class="fino" [fracao]="l.fracao" [nivel]="l.nivel" />
+                  @if (l.nivel === 'perigo') {
+                    <p class="rotulo">
+                      Passou <span class="valor">{{ formatarBRL(l.gasto - l.limite) }}</span> do
+                      limite
+                    </p>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      }
+
+      @if (store.porCategoria().length) {
+        <section class="card">
+          <div class="card-body">
+            <h2>Meus gastos por categoria</h2>
+            <div class="categorias">
+              <app-rosca [fatias]="store.porCategoria()" />
+              <ul class="limpa">
+                @for (c of store.porCategoria(); track c.id) {
+                  <li>
+                    <span class="ponto" [style.background]="c.cor"></span>
+                    <span class="nome">{{ c.nome }}</span>
+                    <span class="valor">{{ formatarBRL(c.valor) }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>

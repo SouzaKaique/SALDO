@@ -1,0 +1,60 @@
+<div class="tela">
+  <header class="topo">
+    <a class="btn btn-icone" routerLink="/" aria-label="Voltar para o Início">
+      <app-icone nome="chevron-left" />
+    </a>
+    <h1>Próximos meses</h1>
+    <span></span>
+  </header>
+
+  @if (carregado()) {
+    <section>
+      <p class="rotulo">Minha parte já lançada, {{ meses().length }} meses</p>
+      <app-valor-animado class="valor-principal" [centavos]="totalMinhaParte()" />
+      <p class="rotulo">
+        @if (temParcelas()) {
+          O saldo previsto supõe que você não compre mais nada no cartão.
+        } @else {
+          Nenhuma parcela lançada para depois desta fatura.
+        }
+      </p>
+    </section>
+
+    <ul class="limpa card lista-card">
+      @for (mes of meses(); track mes.ref; let i = $index) {
+        <li animate.enter="entra" [style.--i]="i">
+          <button type="button" (click)="abrirFatura(mes.ref)">
+            <strong class="mes">{{ formatarRef(mes.ref) }}</strong>
+            <span class="saldo">
+              <span class="rotulo">Saldo previsto</span>
+              <strong
+                class="valor"
+                [class.texto-ok]="mes.saldo >= 0"
+                [class.texto-erro]="mes.saldo < 0"
+              >
+                {{ formatarBRL(mes.saldo) }}
+              </strong>
+            </span>
+            @if (mes.segmentos.length) {
+              <app-barra-divisao [segmentos]="mes.segmentos" [total]="maiorFatura()" />
+              <span class="partes rotulo">
+                <span>
+                  <span class="ponto" [style.background]="COR_MINHA"></span>
+                  Minha parte <span class="valor">{{ formatarBRL(mes.minhaParte) }}</span>
+                </span>
+                @if (mes.terceiros) {
+                  <span>
+                    <span class="ponto" [style.background]="COR_TERCEIROS"></span>
+                    Terceiros <span class="valor">{{ formatarBRL(mes.terceiros) }}</span>
+                  </span>
+                }
+              </span>
+            } @else {
+              <span class="partes rotulo">Sem parcelas</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

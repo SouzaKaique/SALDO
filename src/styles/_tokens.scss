@@ -1,0 +1,62 @@
+// Tudo que define a cara do app. Os componentes usam só estas variáveis.
+:root,
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+  --saldo-bg: #121117;
+  --saldo-surface: #1c1b23;
+  --saldo-surface-2: #26252f;
+  --saldo-text: #f2f0eb;
+  --saldo-muted: #9b98a6;
+  --saldo-accent: #ff6b35;
+  --saldo-receive: #3ddc97;
+  --saldo-warn: #ffc24b;
+  --saldo-danger: #ff4d5e;
+  --saldo-on-accent: #121117;
+  // Versões para TEXTO. No escuro as cores originais já têm contraste AA.
+  --saldo-accent-text: var(--saldo-accent);
+  --saldo-receive-text: var(--saldo-receive);
+  --saldo-warn-text: var(--saldo-warn);
+  --saldo-danger-text: var(--saldo-danger);
+  --saldo-linha: rgb(242 240 235 / 8%);
+  --saldo-logo-resto: #f2f0eb;
+
+  --raio-card: 16px;
+  --raio-controle: 12px;
+  --raio-pill: 999px;
+
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+
+  --t-micro: 150ms;
+  --t-tela: 240ms;
+  --ease-entra: cubic-bezier(0.2, 0, 0, 1);
+  --ease-sai: cubic-bezier(0.4, 0, 1, 1);
+
+  --fonte-titulo: 'Bricolage Grotesque', system-ui, sans-serif;
+  --fonte-texto: 'Inter', system-ui, sans-serif;
+
+  --altura-abas: 64px;
+}
+
+[data-bs-theme='light'] {
+  color-scheme: light;
+  --saldo-bg: #f7f5f2;
+  --saldo-surface: #ffffff;
+  --saldo-surface-2: #efece7;
+  --saldo-text: #1a1920;
+  --saldo-muted: #636070;
+  --saldo-accent: #e85a24;
+  --saldo-receive: #1fa86e;
+  --saldo-warn: #c98a00;
+  --saldo-danger: #d92d3f;
+  --saldo-accent-text: #b8400f;
+  --saldo-receive-text: #0f7048;
+  --saldo-warn-text: #7f5600;
+  --saldo-danger-text: #be2031;
+  --saldo-linha: rgb(26 25 32 / 10%);
+  --saldo-logo-resto: #1a1920;
+}

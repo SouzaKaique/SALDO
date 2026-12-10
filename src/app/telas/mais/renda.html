@@ -1,0 +1,135 @@
+<div class="tela">
+  <header class="topo">
+    <a class="btn btn-icone" routerLink="/mais" aria-label="Voltar para Mais">
+      <app-icone nome="chevron-left" />
+    </a>
+    <h1>Renda e gastos fixos</h1>
+    <span></span>
+  </header>
+
+  <section class="grupo">
+    <h2>Renda</h2>
+    @if (cadastros.rendas().length) {
+      <ul class="limpa card lista-card">
+        @for (renda of cadastros.rendas(); track renda.id) {
+          <li>
+            <button type="button" class="linha" (click)="editarRenda(renda)">
+              <span class="linha-texto">
+                {{ renda.descricao }}
+                <span class="rotulo bloco">{{ detalheRenda(renda) }}</span>
+              </span>
+              <strong class="valor">{{ formatarBRL(renda.valorCentavos) }}</strong>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    <div class="chips">
+      <button type="button" class="btn btn-suave" (click)="nova('fixa')">
+        <app-icone nome="plus-lg" [tamanho]="16" /> Renda mensal
+      </button>
+      <button type="button" class="btn btn-suave" (click)="nova('extra')">
+        <app-icone nome="plus-lg" [tamanho]="16" /> Renda extra
+      </button>
+    </div>
+  </section>
+
+  <section class="grupo">
+    <h2>Gastos fixos fora do cartão</h2>
+    <p class="rotulo">Saem do saldo todo mês: aluguel, internet, academia.</p>
+    @if (cadastros.gastosFixos().length) {
+      <ul class="limpa card lista-card">
+        @for (gasto of cadastros.gastosFixos(); track gasto.id) {
+          <li>
+            <button type="button" class="linha" (click)="editarGasto(gasto)">
+              <span class="linha-texto">
+                {{ gasto.descricao }}
+                <span class="rotulo bloco">Todo dia {{ gasto.diaVencimento }}</span>
+              </span>
+              <strong class="valor">{{ formatarBRL(gasto.valorCentavos) }}</strong>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    <div class="chips">
+      <button type="button" class="btn btn-suave" (click)="nova('gasto')">
+        <app-icone nome="plus-lg" [tamanho]="16" /> Gasto fixo
+      </button>
+    </div>
+  </section>
+</div>
+
+@if (edicao(); as e) {
+  <app-sheet [titulo]="titulo()" (fechado)="edicao.set(null)">
+    <app-campo-valor
+      class="grande"
+      rotulo="Valor"
+      [autofoco]="e.novo"
+      [centavos]="e.valor"
+      (centavosChange)="mudar({ valor: $event })"
+    />
+    <div>
+      <label class="form-label" for="renda-descricao">Descrição</label>
+      <input
+        #descricao
+        id="renda-descricao"
+        class="form-control"
+        autocomplete="off"
+        [value]="e.descricao"
+        (input)="mudar({ descricao: descricao.value })"
+      />
+    </div>
+    @if (e.tipo === 'extra') {
+      <div>
+        <label class="form-label" for="renda-data">Data</label>
+        <input
+          #data
+          id="renda-data"
+          type="date"
+          class="form-control"
+          [value]="e.data"
+          (input)="mudar({ data: data.value })"
+        />
+      </div>
+    } @else {
+      <div>
+        <label class="form-label" for="renda-dia">
+          {{ e.tipo === 'gasto' ? 'Dia do vencimento' : 'Dia do recebimento' }}
+        </label>
+        <select #dia id="renda-dia" class="form-select" (change)="mudar({ dia: +dia.value })">
+          @for (opcao of dias; track opcao) {
+            <option [value]="opcao" [selected]="opcao === e.dia">{{ opcao }}</option>
+          }
+        </select>
+      </div>
+    }
+    @if (e.tipo === 'gasto') {
+      <div>
+        <label class="form-label" for="renda-categoria">Categoria</label>
+        <select
+          #categoria
+          id="renda-categoria"
+          class="form-select"
+          (change)="mudar({ categoriaId: categoria.value })"
+        >
+          @for (c of cadastros.categorias(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === e.categoriaId">{{ c.nome }}</option>
+          }
+        </select>
+      </div>
+    }
+    @if (!e.novo) {
+      <button type="button" class="btn btn-perigo" (click)="excluir()">Excluir</button>
+    }
+    <button
+      rodape
+      type="button"
+      class="btn btn-primary salvar"
+      [disabled]="!valido()"
+      (click)="salvar()"
+    >
+      Salvar
+    </button>
+  </app-sheet>
+}

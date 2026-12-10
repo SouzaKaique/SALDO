@@ -1,0 +1,64 @@
+.dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sugestoes {
+  margin-top: 8px;
+}
+
+.previa {
+  margin-top: -4px;
+  white-space: normal;
+}
+
+.erro {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+
+.divisao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0;
+  border-block: 1px solid var(--saldo-linha);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  app-icone {
+    transition: transform var(--t-micro) var(--ease-entra);
+  }
+
+  .aberta {
+    transform: rotate(180deg);
+  }
+}
+
+app-divisao-editor {
+  padding-bottom: 16px;
+}
+
+.salvar {
+  width: 100%;
+}

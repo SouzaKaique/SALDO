@@ -1,0 +1,91 @@
+// Classes usadas com animate.enter e animate.leave do Angular.
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes sumir {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.entra {
+  // --i é a posição na lista; a cascata para no décimo item. Em listas longas, use
+  // [animate.enter] só nos 10 primeiros: o Angular mede cada item animado, e com
+  // centenas deles a tela demora segundos para abrir.
+  animation: subir 220ms var(--ease-entra) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 20ms);
+}
+
+.sai {
+  // Sai do fluxo na hora: os outros itens ocupam o lugar enquanto ele some.
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+  animation: sumir 140ms var(--ease-sai) forwards;
+}
+
+// Bloco que responde ao gesto de trocar de mês.
+.desliza-mes {
+  touch-action: pan-y;
+  transition: transform 280ms var(--ease-entra);
+}
+
+// Troca de tela: a antiga some e a nova desliza 10px.
+@keyframes tela-sai {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes tela-entra {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+::view-transition-old(root) {
+  animation: tela-sai 120ms var(--ease-sai) both;
+}
+
+::view-transition-new(root) {
+  animation: tela-entra var(--t-tela) var(--ease-entra) both;
+}
+
+// A navegação fica parada enquanto o conteúdo troca.
+.navegacao {
+  view-transition-name: navegacao;
+}
+
+::view-transition-group(navegacao) {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes so-aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .entra {
+    animation: so-aparecer 120ms linear;
+    animation-delay: 0ms;
+  }
+
+  .sai,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+
+  .btn:active,
+  .chip:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,87 @@
+h1 {
+  min-width: 8ch;
+  text-align: center;
+}
+
+.resumo,
+.conferir {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+dt {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--saldo-muted);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--saldo-linha);
+
+  p {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.status {
+  font-weight: 600;
+
+  &.fechada {
+    color: var(--saldo-warn-text);
+  }
+
+  &.paga {
+    color: var(--saldo-receive-text);
+  }
+}
+
+// Uma linha só, rolando para o lado até a borda da tela.
+.filtros {
+  display: flex;
+  gap: 8px;
+  padding: 2px 16px;
+  margin: 0 -16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  .chip {
+    flex: none;
+  }
+}
+
+.lista-card {
+  overflow: hidden;
+}
+
+.nada {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .filtros {
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0;
+  }
+}

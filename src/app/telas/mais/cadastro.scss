@@ -1,0 +1,43 @@
+// Compartilhado pelas telas de cadastro dentro de "Mais".
+.bolinha {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.bloco {
+  display: block;
+}
+
+.dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ajuda {
+  margin-top: 6px;
+}
+
+.salvar {
+  width: 100%;
+}
+
+.icones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  .btn[aria-checked='true'] {
+    background: var(--saldo-surface-2);
+    outline: 2px solid var(--saldo-text);
+    outline-offset: -2px;
+  }
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

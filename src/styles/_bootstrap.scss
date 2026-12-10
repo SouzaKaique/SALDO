@@ -1,0 +1,149 @@
+// Só os módulos usados do Bootstrap 5. Nada de JavaScript dele.
+$font-family-sans-serif: var(--fonte-texto);
+$enable-shadows: false;
+$enable-reduced-motion: true;
+$border-radius: 12px;
+$input-btn-padding-y: 0.625rem;
+$input-btn-padding-x: 1rem;
+
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+// Das dezenas de utilitários, só estes são gerados.
+$utilities: map-get-multiple(
+  $utilities,
+  (
+    'display',
+    'flex',
+    'flex-direction',
+    'flex-grow',
+    'flex-shrink',
+    'flex-wrap',
+    'gap',
+    'justify-content',
+    'align-items',
+    'margin-top',
+    'margin-bottom',
+    'margin-start',
+    'margin',
+    'text-align'
+  )
+);
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/helpers/visually-hidden';
+@import 'bootstrap/scss/utilities/api';
+
+// Liga as variáveis do Bootstrap às nossas.
+:root,
+[data-bs-theme] {
+  --bs-body-bg: var(--saldo-bg);
+  --bs-body-color: var(--saldo-text);
+  --bs-secondary-color: var(--saldo-muted);
+  --bs-border-color: var(--saldo-linha);
+  --bs-link-color: var(--saldo-accent-text);
+  --bs-heading-color: var(--saldo-text);
+}
+
+.card {
+  --bs-card-bg: var(--saldo-surface);
+  --bs-card-color: var(--saldo-text);
+  --bs-card-border-width: 0;
+  --bs-card-border-radius: var(--raio-card);
+  --bs-card-spacer-x: 16px;
+  --bs-card-spacer-y: 16px;
+}
+
+.btn {
+  --bs-btn-border-width: 0;
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--raio-controle);
+  --bs-btn-disabled-opacity: 0.45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  transition:
+    transform var(--t-micro) var(--ease-entra),
+    opacity var(--t-micro);
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@mixin botao($fundo, $texto) {
+  --bs-btn-bg: #{$fundo};
+  --bs-btn-color: #{$texto};
+  --bs-btn-hover-bg: #{$fundo};
+  --bs-btn-hover-color: #{$texto};
+  --bs-btn-active-bg: #{$fundo};
+  --bs-btn-active-color: #{$texto};
+  --bs-btn-disabled-bg: #{$fundo};
+  --bs-btn-disabled-color: #{$texto};
+}
+
+.btn-primary {
+  @include botao(var(--saldo-accent), var(--saldo-on-accent));
+}
+
+.btn-suave {
+  @include botao(var(--saldo-surface-2), var(--saldo-text));
+}
+
+.btn-perigo {
+  @include botao(var(--saldo-surface-2), var(--saldo-danger-text));
+}
+
+.btn-texto {
+  @include botao(transparent, var(--saldo-accent-text));
+  --bs-btn-padding-x: 8px;
+}
+
+.btn-icone {
+  @include botao(transparent, var(--saldo-text));
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.form-control,
+.form-select {
+  min-height: 48px;
+  color: var(--saldo-text);
+  background-color: var(--saldo-surface-2);
+  background-clip: border-box;
+  border: 2px solid transparent;
+  border-radius: var(--raio-controle);
+
+  &:focus {
+    color: var(--saldo-text);
+    background-color: var(--saldo-surface-2);
+    border-color: var(--saldo-accent);
+    box-shadow: none;
+  }
+
+  &::placeholder {
+    color: var(--saldo-muted);
+    opacity: 1;
+  }
+}
+
+.form-label {
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--saldo-muted);
+}

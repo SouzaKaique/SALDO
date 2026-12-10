@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Saldo</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Saiba o que é seu na fatura e quanto sobra no mês." />
+    <meta name="theme-color" content="#121117" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="icones/icone-apple-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      // Aplica o tema antes do Angular carregar, para a tela não piscar.
+      (function () {
+        try {
+          var tema = localStorage.getItem('saldo-tema') || 'escuro';
+          var claro =
+            tema === 'claro' ||
+            (tema === 'sistema' && matchMedia('(prefers-color-scheme: light)').matches);
+          if (claro) {
+            document.documentElement.setAttribute('data-bs-theme', 'light');
+            document.querySelector('meta[name=theme-color]').content = '#f7f5f2';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

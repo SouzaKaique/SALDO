@@ -1,0 +1,58 @@
+button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+}
+
+.categoria {
+  display: grid;
+  place-items: center;
+}
+
+// No tema claro, escurece as cores claras para o ícone não sumir no branco.
+:host-context([data-bs-theme='light']) .categoria {
+  filter: brightness(0.7);
+}
+
+.texto,
+.valores {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.descricao {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.valores {
+  align-items: flex-end;
+}
+
+.destaque {
+  font-weight: 600;
+}
+
+.divisao {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2 / -1;
+  gap: 8px;
+}
+
+.pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}

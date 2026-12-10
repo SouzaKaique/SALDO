@@ -1,0 +1,156 @@
+<div class="tela">
+  <header class="topo">
+    <a class="btn btn-icone" routerLink="/pessoas" aria-label="Voltar para Pessoas">
+      <app-icone nome="chevron-left" />
+    </a>
+    @if (resumo(); as r) {
+      <h1><app-chip-pessoa [nome]="nome()" [cor]="r.pessoa.cor" [tamanho]="32" /></h1>
+      <button
+        type="button"
+        class="btn btn-icone"
+        aria-label="Editar pessoa"
+        (click)="aberto.set('editar')"
+      >
+        <app-icone nome="pencil" />
+      </button>
+    }
+  </header>
+
+  @if (naoExiste()) {
+    <p class="rotulo">Pessoa não encontrada.</p>
+  }
+
+  @if (resumo(); as r) {
+    <section class="destaque">
+      <div>
+        <p class="rotulo">Me deve</p>
+        <app-valor-animado class="valor-principal" [centavos]="r.pendente" />
+        @if (r.futuro) {
+          <p class="rotulo">
+            Mais <span class="valor">{{ formatarBRL(r.futuro) }}</span> em faturas futuras
+          </p>
+        }
+        @if (r.credito) {
+          <p class="texto-ok">
+            Tem <span class="valor">{{ formatarBRL(r.credito) }}</span> de crédito
+          </p>
+        }
+      </div>
+      <div class="chips">
+        <button type="button" class="btn btn-primary" (click)="aberto.set('receber')">
+          <app-icone nome="cash-coin" /> Registrar recebimento
+        </button>
+        @if (podeCobrar()) {
+          <button type="button" class="btn btn-suave" (click)="aberto.set('cobrar')">
+            <app-icone nome="whatsapp" /> Cobrar
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (situacoes().length) {
+      <section class="card">
+        <div class="card-body">
+          <h2>Por fatura</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Fatura</th>
+                <th scope="col">Deve</th>
+                <th scope="col">Pagou</th>
+                <th scope="col">Falta</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of situacoes(); track s.ref + s.cartaoId) {
+                <tr>
+                  <th scope="row">
+                    {{ formatarRef(s.ref) }}
+                    @if (variosCartoes()) {
+                      <span class="rotulo">{{ nomeCartao(s.cartaoId) }}</span>
+                    }
+                  </th>
+                  <td class="valor">{{ formatarBRL(s.devido) }}</td>
+                  <td class="valor">{{ formatarBRL(s.pago) }}</td>
+                  <td class="valor" [class.texto-ok]="!s.pendente">
+                    {{ s.pendente ? formatarBRL(s.pendente) : 'Quitado' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <section>
+      <h2>Extrato</h2>
+      @if (extrato().length) {
+        <ul class="limpa card lista-card" [appListaSuave]="mostrados()">
+          @for (linha of mostrados(); track linha.id; let i = $index) {
+            <li
+              [animate.enter]="i < 10 ? 'entra' : ''"
+              [animate.leave]="animarSaida() ? 'sai' : ''"
+              [style.--i]="i"
+            >
+              @if (linha.tipo === 'item') {
+                <app-item-fatura [item]="linha.item" [pessoaId]="id()" />
+              } @else {
+                <div class="linha">
+                  <app-icone class="texto-ok" nome="cash-coin" [tamanho]="24" />
+                  <span class="linha-texto">
+                    Pagou em {{ FORMAS[linha.recebimento.forma] }}
+                    <span class="rotulo bloco">
+                      {{ formatarData(linha.recebimento.data) }}
+                      @if (linha.recebimento.observacao; as obs) {
+                        · {{ obs }}
+                      }
+                    </span>
+                  </span>
+                  <strong class="valor texto-ok">
+                    {{ formatarBRL(linha.recebimento.valorCentavos) }}
+                  </strong>
+                  <button
+                    type="button"
+                    class="btn btn-icone"
+                    aria-label="Excluir recebimento"
+                    (click)="excluir(linha.recebimento)"
+                  >
+                    <app-icone nome="trash3" [tamanho]="16" />
+                  </button>
+                </div>
+              }
+            </li>
+          }
+        </ul>
+        @if (mostrados().length < extrato().length) {
+          <div (appCarregarMais)="carregarMais()"></div>
+        }
+      } @else {
+        <p class="rotulo">Nenhuma compra com {{ nome() }} ainda.</p>
+      }
+    </section>
+
+    @switch (aberto()) {
+      @case ('editar') {
+        <app-pessoa-sheet [pessoa]="r.pessoa" (fechado)="aberto.set(null)" (excluida)="voltar()" />
+      }
+      @case ('cobrar') {
+        <app-cobrar-sheet
+          [pessoa]="r.pessoa"
+          [situacoes]="r.situacoes"
+          [itens]="itens()"
+          (fechado)="aberto.set(null)"
+        />
+      }
+      @case ('receber') {
+        <app-recebimento-sheet
+          [pessoaId]="r.pessoa.id"
+          [nome]="nome()"
+          [pendente]="r.pendente"
+          (fechado)="aberto.set(null)"
+        />
+      }
+    }
+  }
+</div>

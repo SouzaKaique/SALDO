@@ -1,0 +1,172 @@
+<app-sheet [titulo]="titulo()" (fechado)="fechado.emit()">
+  @if (criando()) {
+    <div class="chips" role="radiogroup" aria-label="Tipo">
+      <button
+        type="button"
+        class="chip"
+        role="radio"
+        [attr.aria-checked]="tipo() === 'compra'"
+        (click)="tipo.set('compra')"
+      >
+        Compra
+      </button>
+      <button
+        type="button"
+        class="chip"
+        role="radio"
+        [attr.aria-checked]="tipo() === 'estorno'"
+        (click)="tipo.set('estorno')"
+      >
+        Estorno
+      </button>
+    </div>
+  }
+
+  <div>
+    <app-campo-valor class="grande" rotulo="Valor" [autofoco]="criando()" [(centavos)]="valor" />
+    @if (tentouSalvar() && erros().valor) {
+      <p class="texto-erro erro">{{ erros().valor }}</p>
+    }
+  </div>
+
+  @if (!soEstaParcela()) {
+    <div>
+      <label class="form-label" for="compra-descricao">Descrição</label>
+      <input
+        #campoDescricao
+        id="compra-descricao"
+        class="form-control"
+        autocomplete="off"
+        [value]="descricao()"
+        (input)="descricao.set(campoDescricao.value)"
+      />
+      @if (tentouSalvar() && erros().descricao) {
+        <p class="texto-erro erro">{{ erros().descricao }}</p>
+      }
+      @if (sugestoes().length) {
+        <div class="chips sugestoes" aria-label="Compras anteriores">
+          @for (sugestao of sugestoes(); track sugestao.id) {
+            <button type="button" class="chip" (click)="usarSugestao(sugestao)">
+              <app-icone [nome]="cadastros.categoria(sugestao.categoriaId).icone" [tamanho]="16" />
+              {{ sugestao.descricao }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="dupla">
+      <div>
+        <label class="form-label" for="compra-data">Data</label>
+        <input
+          #campoData
+          id="compra-data"
+          type="date"
+          class="form-control"
+          [value]="data()"
+          (input)="data.set(campoData.value)"
+        />
+        @if (tentouSalvar() && erros().data) {
+          <p class="texto-erro erro">{{ erros().data }}</p>
+        }
+      </div>
+      <div>
+        <label class="form-label" for="compra-categoria">Categoria</label>
+        <select
+          #campoCategoria
+          id="compra-categoria"
+          class="form-select"
+          (change)="categoriaId.set(campoCategoria.value)"
+        >
+          @for (categoria of cadastros.categorias(); track categoria.id) {
+            <option [value]="categoria.id" [selected]="categoria.id === categoriaId()">
+              {{ categoria.nome }}
+            </option>
+          }
+        </select>
+      </div>
+      @if (tipo() === 'compra') {
+        <div>
+          <label class="form-label" for="compra-parcelas">Parcelas</label>
+          <select
+            #campoParcelas
+            id="compra-parcelas"
+            class="form-select"
+            (change)="parcelas.set(+campoParcelas.value)"
+          >
+            @for (n of opcoesParcelas; track n) {
+              <option [value]="n" [selected]="n === parcelas()">
+                {{ n === 1 ? 'À vista' : n + 'x' }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+      @if (cadastros.cartoes().length > 1 && !compraDoEstorno()) {
+        <div>
+          <label class="form-label" for="compra-cartao">Cartão</label>
+          <select
+            #campoCartao
+            id="compra-cartao"
+            class="form-select"
+            (change)="cartaoId.set(campoCartao.value)"
+          >
+            @for (cartao of cadastros.cartoes(); track cartao.id) {
+              <option [value]="cartao.id" [selected]="cartao.id === cartaoId()">
+                {{ cartao.nome }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+    <p class="rotulo valor previa">{{ previa() }}</p>
+  }
+
+  @if (compraDoEstorno()) {
+    <p class="rotulo">O estorno é repartido na mesma proporção da compra.</p>
+  } @else {
+    <section class="divisao">
+      <button
+        type="button"
+        class="cabecalho"
+        [attr.aria-expanded]="divisaoAberta()"
+        (click)="divisaoAberta.set(!divisaoAberta())"
+      >
+        <span>
+          <strong>Divisão</strong>
+          <span class="rotulo">{{ resumoDivisao() }}</span>
+        </span>
+        <app-icone nome="chevron-down" [tamanho]="16" [class.aberta]="divisaoAberta()" />
+      </button>
+      @if (divisaoAberta()) {
+        <app-divisao-editor animate.enter="entra" [total]="valor()" [(definicao)]="divisao" />
+      }
+      @if (tentouSalvar() && erros().divisao) {
+        <p class="texto-erro erro">{{ erros().divisao }}</p>
+      }
+    </section>
+  }
+
+  @if (tipo() === 'compra' && !soEstaParcela()) {
+    <div>
+      <label class="form-label" for="compra-observacao">Observação (opcional)</label>
+      <input
+        #campoObservacao
+        id="compra-observacao"
+        class="form-control"
+        autocomplete="off"
+        [value]="observacao()"
+        (input)="observacao.set(campoObservacao.value)"
+      />
+    </div>
+  }
+
+  @if (erroAoSalvar()) {
+    <p class="texto-erro" role="alert">{{ erroAoSalvar() }}</p>
+  }
+
+  <button rodape type="button" class="btn btn-primary salvar" (click)="salvar()">
+    {{ criando() ? 'Adicionar' : 'Salvar' }}
+  </button>
+</app-sheet>

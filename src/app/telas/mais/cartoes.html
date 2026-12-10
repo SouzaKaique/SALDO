@@ -1,0 +1,112 @@
+<div class="tela">
+  <header class="topo">
+    <a class="btn btn-icone" routerLink="/mais" aria-label="Voltar para Mais">
+      <app-icone nome="chevron-left" />
+    </a>
+    <h1>Cartões</h1>
+    <button type="button" class="btn btn-icone" aria-label="Novo cartão" (click)="abrir()">
+      <app-icone nome="plus-lg" />
+    </button>
+  </header>
+
+  <ul class="limpa card lista-card">
+    @for (cartao of cadastros.cartoes(); track cartao.id) {
+      <li>
+        <button type="button" class="linha" (click)="abrir(cartao)">
+          <span class="bolinha" [style.background]="cartao.cor"></span>
+          <span class="linha-texto">
+            {{ cartao.nome }}
+            <span class="rotulo bloco">
+              Fecha dia {{ cartao.diaFechamento }}, vence dia {{ cartao.diaVencimento }}
+            </span>
+          </span>
+          <app-icone nome="chevron-right" [tamanho]="16" />
+        </button>
+      </li>
+    }
+  </ul>
+</div>
+
+@if (edicao(); as cartao) {
+  <app-sheet [titulo]="existente() ? 'Editar cartão' : 'Novo cartão'" (fechado)="edicao.set(null)">
+    <div class="dupla">
+      <div>
+        <label class="form-label" for="cartao-nome">Nome</label>
+        <input
+          #nome
+          id="cartao-nome"
+          class="form-control"
+          [value]="cartao.nome"
+          (input)="mudar({ nome: nome.value })"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="cartao-bandeira">Bandeira</label>
+        <input
+          #bandeira
+          id="cartao-bandeira"
+          class="form-control"
+          [value]="cartao.bandeira"
+          (input)="mudar({ bandeira: bandeira.value })"
+        />
+      </div>
+      <div>
+        <label class="form-label" for="cartao-fechamento">Dia do fechamento</label>
+        <select
+          #fechamento
+          id="cartao-fechamento"
+          class="form-select"
+          (change)="mudar({ diaFechamento: +fechamento.value })"
+        >
+          @for (dia of dias; track dia) {
+            <option [value]="dia" [selected]="dia === cartao.diaFechamento">{{ dia }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="cartao-vencimento">Dia do vencimento</label>
+        <select
+          #vencimento
+          id="cartao-vencimento"
+          class="form-select"
+          (change)="mudar({ diaVencimento: +vencimento.value })"
+        >
+          @for (dia of dias; track dia) {
+            <option [value]="dia" [selected]="dia === cartao.diaVencimento">{{ dia }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    @if (erro()) {
+      <p class="texto-erro">{{ erro() }}</p>
+    } @else if (mudouDias()) {
+      <p class="texto-alerta">
+        Os novos dias valem a partir da próxima fatura. A aberta e as antigas não mudam.
+      </p>
+    }
+    <div>
+      <label class="form-label" for="cartao-limite">Limite total</label>
+      <app-campo-valor
+        idCampo="cartao-limite"
+        [centavos]="cartao.limiteCentavos"
+        (centavosChange)="mudar({ limiteCentavos: $event })"
+      />
+    </div>
+    <app-escolher-cor [cores]="cores" [cor]="cartao.cor" (corChange)="mudar({ cor: $event })" />
+    @if (aviso()) {
+      <p class="texto-alerta" role="alert">{{ aviso() }}</p>
+    }
+    @if (existente() && cadastros.cartoes().length > 1) {
+      <button type="button" class="btn btn-perigo" (click)="excluir()">Excluir cartão</button>
+    }
+    <button
+      rodape
+      type="button"
+      class="btn btn-primary salvar"
+      [disabled]="!cartao.nome.trim() || !!erro()"
+      (click)="salvar()"
+    >
+      Salvar
+    </button>
+  </app-sheet>
+}
