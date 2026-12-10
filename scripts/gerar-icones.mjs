@@ -6,7 +6,7 @@ const NOMES = `
 house-door house-door-fill receipt receipt-cutoff people people-fill three-dots plus-lg
 chevron-left chevron-right chevron-down x-lg check-lg trash3 pencil credit-card wallet2
 circle-half download upload person-plus cash-coin exclamation-triangle slash-circle
-sliders bell clipboard whatsapp calendar2-range check-circle arrow-return-left calendar3 pie-chart
+sliders bell clipboard whatsapp calendar2-range arrow-repeat search printer bar-chart check-circle arrow-return-left calendar3 pie-chart
 cup-hot cart3 car-front play-btn bag house heart-pulse controller book airplane gift tag
 `
   .trim()

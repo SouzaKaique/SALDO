@@ -1,6 +1,9 @@
 <div class="tela">
   <header class="topo so-celular">
     <app-logo [comNome]="true" />
+    <a class="btn btn-icone" routerLink="/busca" aria-label="Buscar">
+      <app-icone nome="search" />
+    </a>
   </header>
 
   @if (store.carregado()) {
@@ -144,16 +147,28 @@
         </div>
       </section>
 
-      <section class="card">
-        <a class="linha" routerLink="/proximos-meses">
-          <app-icone nome="calendar2-range" />
-          <span class="linha-texto">
-            <strong>Próximos meses</strong>
-            <span class="rotulo bloco">Parcelas já lançadas e saldo previsto</span>
-          </span>
-          <app-icone nome="chevron-right" [tamanho]="16" />
-        </a>
-      </section>
+      <ul class="limpa card lista-card">
+        <li>
+          <a class="linha" routerLink="/proximos-meses">
+            <app-icone nome="calendar2-range" />
+            <span class="linha-texto">
+              <strong>Próximos meses</strong>
+              <span class="rotulo bloco">Parcelas, assinaturas e saldo previsto</span>
+            </span>
+            <app-icone nome="chevron-right" [tamanho]="16" />
+          </a>
+        </li>
+        <li>
+          <a class="linha" routerLink="/relatorio">
+            <app-icone nome="bar-chart" />
+            <span class="linha-texto">
+              <strong>Relatório de {{ mes() }}</strong>
+              <span class="rotulo bloco">Gastos por categoria e comparação</span>
+            </span>
+            <app-icone nome="chevron-right" [tamanho]="16" />
+          </a>
+        </li>
+      </ul>
 
       @if (store.limites().length) {
         <section class="card">

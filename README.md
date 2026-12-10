@@ -16,7 +16,7 @@ Precisa do Node 24.15 ou mais novo (com nvm: `nvm install 24` e `nvm use 24`). T
 | `npm run build` | gera a versão final em `dist/saldo/browser` | `bundle generation complete`; falha se o pacote inicial passar do limite |
 | `npm run previa` | gera e abre a versão final, com modo offline | `Versão final em http://localhost:4300` |
 | `npm run celular` | igual ao `start`, mas visível na rede local | `Network: http://192.168.x.x:4200/` |
-| `npm run icones` | refaz `icones.ts` após mudar a lista em `scripts/gerar-icones.mjs` | `45 ícones gerados.` |
+| `npm run icones` | refaz `icones.ts` após mudar a lista em `scripts/gerar-icones.mjs` | `49 ícones gerados.` |
 
 ## Testar no celular
 
@@ -108,12 +108,19 @@ mudança e atualiza um signal → os `computed()` da `estado` recalculam → a t
 - Sem regra, a importação repete a última categoria daquela descrição, mas nunca a divisão.
 - Entre várias regras que servem, vale a de texto mais longo.
 - Só a última importação pode ser desfeita.
+- Assinatura entra sozinha quando a fatura abre, ao abrir o app. Se ele ficar meses fechado, lança
+  todas as que faltaram. Excluir um mês não faz ele voltar.
+- O OFX confirma a assinatura pelo nome no banco, aceitando até 25% de variação no preço, e o preço
+  novo passa a valer para os próximos meses.
+- Anular ou dividir uma assinatura pergunta se vale só no mês ou daqui para a frente.
+- O relatório só compara com o mês anterior se houver compras nele.
 
 ## Cuidados de desempenho
 
 - `animate.enter` e `animate.leave` só em poucos itens. O Angular mede cada item animado: com 500, a
   tela levava segundos para abrir. Por isso só os 10 primeiros entram animados.
 - Listas longas desenham 30 itens e acrescentam mais ao rolar (`carregar-mais.ts`).
+- A busca percorre o banco com o `filter` do Dexie e guarda só os resultados (no máximo 50).
 - Gestos usam `addEventListener` direto, para o Angular não redesenhar a cada pixel.
 
 ## Fases
@@ -124,4 +131,5 @@ mudança e atualiza um signal → os `computed()` da `estado` recalculam → a t
   previsto, mensagem de cobrança e chave Pix, gestos de deslizar, uso offline (service worker),
   passada de animações e desempenho.
 - [x] **3A.** Importação de OFX com pré-visualização, conciliação e desfazer; regras automáticas.
-- [ ] **3B.** Assinaturas recorrentes, relatório mensal, busca global.
+- [x] **3B.** Assinaturas recorrentes, relatório mensal (com impressão), busca por descrição, pessoa
+  ou valor.

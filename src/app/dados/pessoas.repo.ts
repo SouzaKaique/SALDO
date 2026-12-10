@@ -1,5 +1,5 @@
 import { somar } from '../dominio/dinheiro';
-import { Recebimento } from '../dominio/modelos';
+import { DefinicaoDivisao, Recebimento } from '../dominio/modelos';
 import { Divida } from '../dominio/recebimentos';
 import { db } from './banco';
 import { Desfazer } from './compras.repo';
@@ -38,18 +38,23 @@ export function recebimentosDaPessoa(pessoaId: string): Promise<Recebimento[]> {
   return db.recebimentos.where('pessoaId').equals(pessoaId).toArray();
 }
 
-/** Só exclui quem não tem compras, recebimentos nem regras. Devolve false se tiver. */
+/** Só exclui quem não aparece em nada. Devolve false se aparecer. */
 export async function excluirPessoa(id: string): Promise<boolean> {
-  return db.transaction('rw', [db.pessoas, db.divisoes, db.recebimentos, db.regras], async () => {
-    const compras = await db.divisoes.where('pessoaId').equals(id).count();
-    const recebimentos = await db.recebimentos.where('pessoaId').equals(id).count();
-    const regras = await db.regras
-      .filter((r) => !!r.divisaoPadrao?.participantes.some((p) => p.pessoaId === id))
-      .count();
-    if (compras + recebimentos + regras > 0) return false;
-    await db.pessoas.delete(id);
-    return true;
-  });
+  return db.transaction(
+    'rw',
+    [db.pessoas, db.divisoes, db.recebimentos, db.regras, db.assinaturas],
+    async () => {
+      const participa = (divisao?: DefinicaoDivisao) =>
+        !!divisao?.participantes.some((p) => p.pessoaId === id);
+      const compras = await db.divisoes.where('pessoaId').equals(id).count();
+      const recebimentos = await db.recebimentos.where('pessoaId').equals(id).count();
+      const regras = await db.regras.filter((regra) => participa(regra.divisaoPadrao)).count();
+      const assinaturas = await db.assinaturas.filter((a) => participa(a.divisao)).count();
+      if (compras + recebimentos + regras + assinaturas > 0) return false;
+      await db.pessoas.delete(id);
+      return true;
+    },
+  );
 }
 
 export async function registrarRecebimento(recebimento: Recebimento): Promise<Desfazer> {

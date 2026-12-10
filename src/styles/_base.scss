@@ -162,6 +162,26 @@ ul.limpa {
   border-top: 1px solid var(--saldo-linha);
 }
 
+// Caixa de marcar com o texto ao lado; a linha inteira é clicável.
+.marcar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+
+  .rotulo {
+    display: block;
+  }
+
+  input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--saldo-accent);
+  }
+}
+
 .cores {
   display: flex;
   flex-wrap: wrap;

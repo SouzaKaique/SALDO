@@ -3,7 +3,7 @@ import { Existente } from '../dominio/conciliacao';
 import { somarMeses } from '../dominio/datas';
 import { ratear } from '../dominio/divisao';
 import { Cartao, Compra, Fatura, Importacao, Lancamento, Ref } from '../dominio/modelos';
-import { ItemPrevia, temTrabalho } from '../dominio/previa';
+import { ItemPrevia, naMesmaProporcao, temTrabalho } from '../dominio/previa';
 import { normalizar } from '../dominio/texto';
 import { db } from './banco';
 import {
@@ -17,7 +17,15 @@ import {
 import { garantirFatura } from './faturas.repo';
 import { novoId } from './ids';
 
-const TABELAS = [db.compras, db.lancamentos, db.divisoes, db.faturas, db.cartoes, db.importacoes];
+const TABELAS = [
+  db.compras,
+  db.lancamentos,
+  db.divisoes,
+  db.faturas,
+  db.cartoes,
+  db.importacoes,
+  db.assinaturas,
+];
 
 // ------------------------------------------------------------ leitura
 
@@ -127,7 +135,10 @@ export async function importarOfx(pedido: PedidoImportacao): Promise<Desfazer> {
   return () => desfazerImportacao(id);
 }
 
-type Alterados = Pick<NonNullable<Importacao['desfazer']>, 'compras' | 'lancamentos' | 'divisoes'>;
+type Alterados = Pick<
+  NonNullable<Importacao['desfazer']>,
+  'compras' | 'lancamentos' | 'divisoes' | 'assinaturas'
+>;
 
 async function fotografarAlterados(itens: readonly ItemPrevia[]): Promise<Alterados> {
   const existentes = itens.flatMap((item) => item.existente ?? []);
@@ -140,7 +151,9 @@ async function fotografarAlterados(itens: readonly ItemPrevia[]): Promise<Altera
   ];
   const ids = lancamentos.map((l) => l.id);
   const divisoes = await db.divisoes.where('lancamentoId').anyOf(ids).toArray();
-  return { compras, lancamentos, divisoes };
+  const idsAssinatura = compras.flatMap((compra) => compra.assinaturaId ?? []);
+  const assinaturas = (await db.assinaturas.bulkGet(idsAssinatura)).filter((a) => a !== undefined);
+  return { compras, lancamentos, divisoes, assinaturas };
 }
 
 /** Já estava no app: passa a ter o código do banco e, se preciso, o valor e a fatura dele. */
@@ -162,9 +175,31 @@ async function confirmarExistente(item: ItemPrevia, cartao: Cartao): Promise<voi
   await trocarDivisoes(novo, ratear(novo.valorCentavos, pesos));
 
   if (compra) {
-    if (!compra.memo) await db.compras.update(compra.id, { memo: item.base });
+    const mudanca: Partial<Compra> = compra.memo ? {} : { memo: item.base };
+    if (compra.parcelas === 1) {
+      mudanca.divisao = naMesmaProporcao(
+        compra.divisao,
+        compra.valorTotalCentavos,
+        novo.valorCentavos,
+      );
+    }
+    await db.compras.update(compra.id, mudanca);
+    if (compra.assinaturaId) await atualizarAssinatura(compra.assinaturaId, item);
     await acertarCompra(compra.id);
   }
+}
+
+/** O próximo mês já sai com o preço e o nome que o banco acabou de informar. */
+async function atualizarAssinatura(id: string, item: ItemPrevia): Promise<void> {
+  const assinatura = await db.assinaturas.get(id);
+  // Fatura antiga importada depois não pode trazer o preço velho de volta.
+  if (!assinatura || item.destino < assinatura.lancadaAte) return;
+  const { valorCentavos, divisao } = assinatura;
+  await db.assinaturas.update(id, {
+    memo: item.base,
+    valorCentavos: item.valorCentavos,
+    divisao: naMesmaProporcao(divisao, valorCentavos, item.valorCentavos),
+  });
 }
 
 /** Cria a compra com esta parcela e as seguintes. As anteriores ficaram para trás. */
@@ -268,6 +303,10 @@ export async function desfazerImportacao(id: string): Promise<void> {
     await db.lancamentos.bulkPut(guardado.lancamentos);
     await db.divisoes.bulkPut(guardado.divisoes);
     for (const compraId of alteradas) await recalcularEstornos(compraId);
+
+    for (const assinatura of guardado.assinaturas ?? []) {
+      if (await db.assinaturas.get(assinatura.id)) await db.assinaturas.put(assinatura);
+    }
 
     for (const { cartaoId, ref, pagaEm, totalOficialCentavos } of guardado.faturas) {
       const atual = await db.faturas.get([cartaoId, ref]);

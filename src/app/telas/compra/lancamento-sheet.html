@@ -1,24 +1,17 @@
 <app-sheet [titulo]="titulo()" (fechado)="terminar()">
-  @if (parcelada() && ['anular', 'igual', 'personalizado'].includes(passo())) {
+  @if (escopos().length && ['anular', 'igual', 'personalizado'].includes(passo())) {
     <div class="chips" role="radiogroup" aria-label="Aplicar em">
-      <button
-        type="button"
-        class="chip"
-        role="radio"
-        [attr.aria-checked]="escopo() === 'todas'"
-        (click)="escopo.set('todas')"
-      >
-        Todas as parcelas
-      </button>
-      <button
-        type="button"
-        class="chip"
-        role="radio"
-        [attr.aria-checked]="escopo() === 'esta'"
-        (click)="escopo.set('esta')"
-      >
-        Só esta ({{ parcela() }})
-      </button>
+      @for (opcao of escopos(); track opcao.id) {
+        <button
+          type="button"
+          class="chip"
+          role="radio"
+          [attr.aria-checked]="escopo() === opcao.id"
+          (click)="escopo.set(opcao.id)"
+        >
+          {{ opcao.nome }}
+        </button>
+      }
     </div>
   }
 
@@ -79,6 +72,11 @@
             <app-icone nome="arrow-return-left" /> Estornar
           </button>
         }
+        @if (podeRepetir()) {
+          <button type="button" class="btn btn-suave" (click)="repetir()">
+            <app-icone nome="arrow-repeat" /> Repetir todo mês
+          </button>
+        }
         <button type="button" class="btn btn-perigo" (click)="excluir()">
           <app-icone nome="trash3" /> Excluir
         </button>
@@ -128,12 +126,22 @@
     }
 
     @case ('excluir') {
-      <button type="button" class="btn btn-perigo" (click)="excluirEm('todas')">
-        Todas as parcelas
-      </button>
-      <button type="button" class="btn btn-perigo" (click)="excluirEm('esta')">
-        Só esta parcela ({{ parcela() }})
-      </button>
+      @if (assinatura()) {
+        <button type="button" class="btn btn-perigo" (click)="excluirEm('todas')">
+          Só este mês
+        </button>
+        <button type="button" class="btn btn-perigo" (click)="encerrar()">
+          Este mês e as próximas cobranças
+        </button>
+        <p class="rotulo">Os meses anteriores não mudam.</p>
+      } @else {
+        <button type="button" class="btn btn-perigo" (click)="excluirEm('todas')">
+          Todas as parcelas
+        </button>
+        <button type="button" class="btn btn-perigo" (click)="excluirEm('esta')">
+          Só esta parcela ({{ parcela() }})
+        </button>
+      }
     }
   }
 

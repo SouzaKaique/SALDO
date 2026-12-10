@@ -1,3 +1,4 @@
+import { nomesParecidos, valorParecido } from './assinaturas';
 import { refDaCompra } from './ciclo-fatura';
 import { diasEntre, somarMeses } from './datas';
 import { somar } from './dinheiro';
@@ -24,7 +25,7 @@ export type TipoItem = 'compra' | 'estorno' | 'pagamento';
 
 export type Situacao =
   | 'novo'
-  /** Parcela que o app já esperava. */
+  /** Parcela ou assinatura que o app já esperava. */
   | 'prevista'
   /** Parece uma compra que a pessoa digitou à mão. */
   | 'manual'
@@ -180,20 +181,23 @@ function acharImportado(item: ItemConciliado, livres: Existente[]): Achado {
   return { existente, situacao: mesmoValor ? 'importado' : 'valor-mudou' };
 }
 
-/** Parcela criada por uma importação anterior, esperando o banco confirmar. */
+/** Parcela ou assinatura que o app lançou sozinho, esperando o banco confirmar. */
 function acharPrevista(item: ItemConciliado, livres: Existente[], ref: Ref): Achado {
   const { parcela } = item;
-  if (!parcela) return undefined;
-  const existente = maisProximo(
-    livres.filter(
-      ({ lancamento, compra }) =>
+  const candidatos = livres.filter(({ lancamento, compra }) => {
+    if (!compra?.memo || normalizar(compra.memo) !== normalizar(item.base)) return false;
+    if (parcela) {
+      return (
         ehParcela(lancamento, compra, parcela, ref) &&
-        !!compra?.memo &&
-        normalizar(compra.memo) === normalizar(item.base) &&
-        diferencaDeValor(lancamento, item) <= parcela.total,
-    ),
-    item,
-  );
+        diferencaDeValor(lancamento, item) <= parcela.total
+      );
+    }
+    return (
+      ehAssinaturaEmAberto({ lancamento, compra }, ref) &&
+      valorParecido(lancamento.valorCentavos, item.valorCentavos)
+    );
+  });
+  const existente = maisProximo(candidatos, item);
   return existente && { situacao: 'prevista', existente };
 }
 
@@ -210,10 +214,27 @@ function acharManual(item: ItemConciliado, livres: Existente[], ref: Ref): Achad
     }
     if (tipo === 'compra' && compra?.parcelas !== 1) return false;
     const dias = Math.abs(diasEntre(dataDe({ lancamento, compra }), item.data));
+    // Assinatura digitada à mão: o nome parecido basta, porque o preço varia.
+    if (
+      ehAssinaturaEmAberto({ lancamento, compra }, ref) &&
+      nomesParecidos(compra!.descricao, item.base) &&
+      valorParecido(lancamento.valorCentavos, item.valorCentavos)
+    ) {
+      return true;
+    }
     return lancamento.valorCentavos === item.valorCentavos && dias <= DIAS_DE_FOLGA;
   });
   const existente = maisProximo(candidatos, item);
   return existente && { situacao: 'manual', existente };
+}
+
+function ehAssinaturaEmAberto({ lancamento, compra }: Existente, ref: Ref): boolean {
+  return (
+    !!compra?.assinaturaId &&
+    !lancamento.fitId &&
+    lancamento.tipo === 'compra' &&
+    lancamento.faturaRef === ref
+  );
 }
 
 function ehParcela(

@@ -50,14 +50,15 @@ export async function salvarCartao(cartao: Cartao, hoje = hojeISO()): Promise<vo
   });
 }
 
-/** Só exclui cartão sem lançamentos. Devolve false se ele estiver em uso. */
+/** Só exclui cartão sem lançamentos nem assinaturas. Devolve false se ele estiver em uso. */
 export async function excluirCartao(id: string): Promise<boolean> {
-  return db.transaction('rw', db.cartoes, db.faturas, db.lancamentos, async () => {
+  return db.transaction('rw', db.cartoes, db.faturas, db.lancamentos, db.assinaturas, async () => {
+    const assinaturas = await db.assinaturas.where('cartaoId').equals(id).count();
     const emUso = await db.lancamentos
       .where('[cartaoId+faturaRef]')
       .between([id, ''], [id, '￿'])
       .count();
-    if (emUso > 0) return false;
+    if (emUso + assinaturas > 0) return false;
     await db.faturas.where('cartaoId').equals(id).delete();
     await db.cartoes.delete(id);
     return true;

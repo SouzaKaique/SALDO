@@ -60,5 +60,20 @@ export const routes: Routes = [
     title: 'Importar OFX',
     loadComponent: () => import('./telas/importar-ofx/importar-ofx').then((m) => m.ImportarOfx),
   },
+  {
+    path: 'mais/assinaturas',
+    title: 'Assinaturas',
+    loadComponent: () => import('./telas/mais/assinaturas').then((m) => m.Assinaturas),
+  },
+  {
+    path: 'relatorio',
+    title: 'Relatório mensal',
+    loadComponent: () => import('./telas/relatorio/relatorio').then((m) => m.Relatorio),
+  },
+  {
+    path: 'busca',
+    title: 'Buscar',
+    loadComponent: () => import('./telas/busca/busca').then((m) => m.BuscaTela),
+  },
   { path: '**', redirectTo: '' },
 ];

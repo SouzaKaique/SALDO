@@ -9,6 +9,11 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  criarAssinatura,
+  dividirAssinatura,
+  encerrarAssinatura,
+} from '../../dados/assinaturas.repo';
+import {
   Desfazer,
   dividirCompra,
   editarLancamento,
@@ -70,6 +75,28 @@ export class LancamentoSheet {
   protected readonly parcelada = computed(
     () => !this.estorno() && (this.item().compra?.parcelas ?? 1) > 1,
   );
+  protected readonly assinatura = computed(
+    () => !this.estorno() && !!this.item().compra?.assinaturaId,
+  );
+  protected readonly podeRepetir = computed(
+    () => !!this.item().compra && !this.estorno() && !this.parcelada() && !this.assinatura(),
+  );
+  /** Compra que se estende por vários meses: pergunta se a ação vale para todos. */
+  protected readonly escopos = computed<{ id: Escopo; nome: string }[]>(() => {
+    if (this.parcelada()) {
+      return [
+        { id: 'todas', nome: 'Todas as parcelas' },
+        { id: 'esta', nome: `Só esta (${this.parcela()})` },
+      ];
+    }
+    if (this.assinatura()) {
+      return [
+        { id: 'todas', nome: 'Daqui para a frente' },
+        { id: 'esta', nome: 'Só este mês' },
+      ];
+    }
+    return [];
+  });
   protected readonly parcela = computed(
     () => `${this.lancamento().numeroParcela}/${this.item().compra?.parcelas}`,
   );
@@ -81,6 +108,7 @@ export class LancamentoSheet {
     const { data, lancamento } = this.item();
     const textos = [formatarData(data), `fatura ${formatarRef(lancamento.faturaRef)}`];
     if (this.parcelada()) textos.push(`parcela ${this.parcela()}`);
+    if (this.assinatura()) textos.push('repete todo mês');
     return textos.join(' · ');
   });
 
@@ -95,7 +123,8 @@ export class LancamentoSheet {
     () => validarDivisao(this.totalDividido(), this.divisao()).ok,
   );
   private readonly porCompra = computed(
-    () => !this.estorno() && !!this.item().compra && this.escopo() === 'todas',
+    () =>
+      !this.estorno() && !!this.item().compra && (this.escopo() === 'todas' || this.assinatura()),
   );
 
   protected personalizar(): void {
@@ -127,11 +156,15 @@ export class LancamentoSheet {
 
   protected aplicar(divisao: DefinicaoDivisao, aviso: string): void {
     const { compra, lancamento } = this.item();
-    this.executar(aviso, () =>
-      this.porCompra() && compra
-        ? dividirCompra(compra.id, divisao)
-        : editarLancamento(lancamento.id, { valorCentavos: lancamento.valorCentavos, divisao }),
-    );
+    this.executar(aviso, () => {
+      if (!compra || !this.porCompra()) {
+        const { id, valorCentavos } = lancamento;
+        return editarLancamento(id, { valorCentavos, divisao });
+      }
+      return this.assinatura() && this.escopo() === 'todas'
+        ? dividirAssinatura(compra.id, divisao)
+        : dividirCompra(compra.id, divisao);
+    });
   }
 
   protected editar(): void {
@@ -147,8 +180,12 @@ export class LancamentoSheet {
     this.trocarPor({ tipo: 'estornar', item: this.item() });
   }
 
+  protected repetir(): void {
+    this.executar('Agora repete todo mês', () => criarAssinatura(this.item().compra!.id));
+  }
+
   protected excluir(): void {
-    if (this.parcelada()) this.passo.set('excluir');
+    if (this.parcelada() || this.assinatura()) this.passo.set('excluir');
     else this.excluirEm('todas');
   }
 
@@ -163,6 +200,19 @@ export class LancamentoSheet {
     this.executar(aviso, () =>
       inteira ? excluirCompra(compra.id) : excluirLancamento(lancamento.id),
     );
+  }
+
+  /** Exclui a cobrança deste mês e para de lançar as próximas. */
+  protected encerrar(): void {
+    const { id, assinaturaId } = this.item().compra!;
+    this.executar('Assinatura encerrada', async () => {
+      const reativar = await encerrarAssinatura(assinaturaId!);
+      const devolver = await excluirCompra(id);
+      return async () => {
+        await devolver();
+        await reativar();
+      };
+    });
   }
 
   protected terminar(): void {

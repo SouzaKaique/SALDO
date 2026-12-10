@@ -1,0 +1,48 @@
+@use 'tokens';
+
+// "Imprimir ou salvar em PDF" usa a própria tela, sempre com as cores claras.
+@media print {
+  :root,
+  [data-bs-theme] {
+    @include tokens.claro;
+  }
+
+  // O navegador costuma descartar cores de fundo, e as barras sumiriam.
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  // No papel cabe um texto menor do que na tela.
+  html {
+    font-size: 13px;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .navegacao,
+  app-toast,
+  .nao-imprimir {
+    display: none !important;
+  }
+
+  app-root {
+    padding: 0 !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .card {
+    border: 1px solid var(--saldo-linha);
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 16mm;
+  }
+}

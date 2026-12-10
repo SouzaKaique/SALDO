@@ -11,6 +11,8 @@ import { Segmento } from '../ui/barra-divisao/barra-divisao';
 import { RelogioService } from './relogio.service';
 
 const OUTROS = CATEGORIAS_INICIAIS.find((c) => c.id === CATEGORIA_OUTROS)!;
+const porDescricao = (a: { descricao: string }, b: { descricao: string }) =>
+  a.descricao.localeCompare(b.descricao, 'pt-BR');
 const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, 'pt-BR');
 
 /** Listas pequenas usadas em todas as telas: cartões, pessoas, categorias, rendas. */
@@ -21,7 +23,7 @@ export class CadastrosStore {
   private readonly dados = consulta(
     () => null,
     async () => {
-      const [cartoes, pessoas, categorias, rendas, gastosFixos, faturas, regras] =
+      const [cartoes, pessoas, categorias, rendas, gastosFixos, faturas, regras, assinaturas] =
         await Promise.all([
           db.cartoes.toArray(),
           db.pessoas.toArray(),
@@ -30,6 +32,7 @@ export class CadastrosStore {
           db.gastosFixos.toArray(),
           db.faturas.toArray(),
           db.regras.toArray(),
+          db.assinaturas.toArray(),
         ]);
       return {
         cartoes,
@@ -39,6 +42,7 @@ export class CadastrosStore {
         gastosFixos,
         faturas,
         regras,
+        assinaturas,
       };
     },
   );
@@ -51,6 +55,7 @@ export class CadastrosStore {
   readonly gastosFixos = computed(() => this.dados()?.gastosFixos ?? []);
   readonly faturas = computed(() => this.dados()?.faturas ?? []);
   readonly regras = computed(() => this.dados()?.regras ?? []);
+  readonly assinaturas = computed(() => [...(this.dados()?.assinaturas ?? [])].sort(porDescricao));
 
   private readonly pessoaPorId = computed(() => new Map(this.pessoas().map((p) => [p.id, p])));
   private readonly categoriaPorId = computed(

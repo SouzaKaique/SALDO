@@ -1,0 +1,93 @@
+h1 {
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.so-impresso {
+  display: none;
+}
+
+.titulo-impresso {
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+table {
+  width: 100%;
+  font-size: 0.875rem;
+
+  th,
+  td {
+    padding: 8px 0 8px 12px;
+    font-weight: 400;
+    text-align: end;
+    vertical-align: middle;
+
+    &:first-child {
+      padding-left: 0;
+      text-align: start;
+    }
+  }
+
+  thead th {
+    color: var(--saldo-muted);
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--saldo-linha);
+  }
+
+  // "+R$ 50,00 (+12,5%)" pode quebrar em telas estreitas.
+  td.rotulo {
+    white-space: normal;
+  }
+}
+
+.categorias {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.linha-categoria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.ponto {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.maiores {
+  margin-top: 8px;
+
+  li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 48px;
+    border-top: 1px solid var(--saldo-linha);
+  }
+
+  .rotulo {
+    display: block;
+  }
+}
+
+@media print {
+  .so-impresso {
+    display: block;
+  }
+}

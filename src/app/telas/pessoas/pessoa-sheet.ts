@@ -126,7 +126,7 @@ export class PessoaSheet implements OnInit {
     const pessoa = this.pessoa()!;
     if (!(await excluirPessoa(pessoa.id))) {
       this.aviso.set(
-        'Esta pessoa tem compras, recebimentos ou regras, então não pode ser excluída.',
+        'Esta pessoa tem compras, recebimentos, regras ou assinaturas, então não pode ser excluída.',
       );
       return;
     }

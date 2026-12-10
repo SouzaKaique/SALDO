@@ -52,6 +52,7 @@ export class ItemFaturaLinha {
   readonly item = input.required<ItemFatura>();
   /** Na tela da pessoa, mostra a parte dela e o mês da fatura. */
   readonly pessoaId = input<string>();
+  readonly mostrarFatura = input(false);
 
   protected readonly categoria = computed(() => this.cadastros.categoria(this.item().categoriaId));
   protected readonly segmentos = computed(() => this.cadastros.segmentos(this.item().partes));
@@ -66,7 +67,9 @@ export class ItemFaturaLinha {
       // Criada pela importação; o banco ainda não confirmou.
       if (compra.memo && !lancamento.fitId) partes.push('prevista');
     }
-    if (this.pessoaId()) partes.push(`fatura ${formatarRef(lancamento.faturaRef)}`);
+    if (compra?.assinaturaId && lancamento.tipo === 'compra') partes.push('mensal');
+    if (this.pessoaId() || this.mostrarFatura())
+      partes.push(`fatura ${formatarRef(lancamento.faturaRef)}`);
     return partes.join(' · ');
   });
 

@@ -41,3 +41,10 @@
   flex-direction: column;
   gap: 8px;
 }
+
+.pessoas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0;
+}

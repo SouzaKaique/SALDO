@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { lancarAssinaturas } from '../../dados/assinaturas.repo';
 import { exportarDados, registrarBackupFeito, restaurarDados } from '../../dados/backup.repo';
 import { Backup, lerBackup } from '../../dominio/backup';
 import { formatarData, hojeISO } from '../../dominio/datas';
@@ -27,6 +28,8 @@ export class Mais {
 
   protected readonly paginas = [
     { rota: '/importar', nome: 'Importar OFX', icone: 'upload' },
+    { rota: '/relatorio', nome: 'Relatório mensal', icone: 'bar-chart' },
+    { rota: '/mais/assinaturas', nome: 'Assinaturas', icone: 'arrow-repeat' },
     { rota: '/mais/cartoes', nome: 'Cartões', icone: 'credit-card' },
     { rota: '/mais/renda', nome: 'Renda e gastos fixos', icone: 'wallet2' },
     { rota: '/mais/categorias', nome: 'Categorias e limites', icone: 'tag' },
@@ -82,6 +85,7 @@ export class Mais {
   protected async restaurar(sheet: Sheet): Promise<void> {
     try {
       await restaurarDados(this.paraRestaurar()!);
+      await lancarAssinaturas(); // o backup pode ser de uma fatura atrás
       this.toasts.confirmar('Backup restaurado');
     } catch {
       this.erro.set('Não foi possível restaurar. Seus dados atuais continuam como estavam.');

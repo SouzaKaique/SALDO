@@ -1,5 +1,6 @@
 import Dexie, { Table } from 'dexie';
 import {
+  Assinatura,
   Cartao,
   Categoria,
   Compra,
@@ -44,6 +45,7 @@ export class BancoSaldo extends Dexie {
   config!: Table<Config, string>;
   regras!: Table<Regra, string>;
   importacoes!: Table<Importacao, string>;
+  assinaturas!: Table<Assinatura, string>;
 
   constructor() {
     super('saldo');
@@ -69,6 +71,11 @@ export class BancoSaldo extends Dexie {
         importacoes: 'id, feitaEm',
       })
       .upgrade((tx) => tx.table('regras').bulkAdd(REGRAS_INICIAIS));
+    // Assinaturas.
+    this.version(3).stores({
+      compras: 'id, cartaoId, categoriaId, dataCompra, descricao, memo, assinaturaId',
+      assinaturas: 'id, cartaoId, categoriaId',
+    });
     // Roda uma única vez, quando o banco é criado do zero.
     this.on('populate', (tx) => {
       tx.table('cartoes').add(CARTAO_INICIAL);

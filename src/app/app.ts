@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AssinaturasService } from './estado/assinaturas.service';
 import { AtualizacaoService } from './estado/atualizacao.service';
 import { ConfigStore } from './estado/config.store';
 import { FolhasService } from './estado/folhas.service';
@@ -59,5 +60,6 @@ export class App {
   constructor() {
     inject(ConfigStore); // liga o tema logo no começo
     inject(AtualizacaoService);
+    inject(AssinaturasService);
   }
 }

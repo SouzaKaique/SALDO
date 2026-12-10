@@ -1,4 +1,4 @@
-export const VERSAO_BACKUP = 2;
+export const VERSAO_BACKUP = 3;
 export const TABELAS = [
   'cartoes',
   'pessoas',
@@ -13,11 +13,16 @@ export const TABELAS = [
   'config',
   'regras',
   'importacoes',
+  'assinaturas',
 ] as const;
 export type NomeTabela = (typeof TABELAS)[number];
 
 /** Versão do backup em que cada tabela nova apareceu. As outras existem desde a 1. */
-const DESDE: Partial<Record<NomeTabela, number>> = { regras: 2, importacoes: 2 };
+const DESDE: Partial<Record<NomeTabela, number>> = {
+  regras: 2,
+  importacoes: 2,
+  assinaturas: 3,
+};
 
 type Linha = Record<string, unknown>;
 
@@ -36,6 +41,7 @@ const CAMPO_CENTAVOS: Partial<Record<NomeTabela, string>> = {
   recebimentos: 'valorCentavos',
   rendas: 'valorCentavos',
   gastosFixos: 'valorCentavos',
+  assinaturas: 'valorCentavos',
 };
 
 /** Confere o arquivo antes de apagar qualquer coisa. Lança erro com texto para a tela. */

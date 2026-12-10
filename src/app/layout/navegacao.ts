@@ -24,6 +24,15 @@ import { Logo } from '../ui/logo/logo';
           <span>{{ aba.nome }}</span>
         </a>
       }
+      <a
+        class="aba busca"
+        routerLink="/busca"
+        routerLinkActive="ativa"
+        ariaCurrentWhenActive="page"
+      >
+        <app-icone nome="search" [tamanho]="22" />
+        <span>Buscar</span>
+      </a>
       <button type="button" class="nova" (click)="folhas.novaCompra()">
         <app-icone nome="plus-lg" [tamanho]="22" />
         <span>Nova compra</span>

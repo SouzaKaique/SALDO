@@ -82,7 +82,7 @@ export class Cartoes {
   protected async excluir(): Promise<void> {
     const cartao = this.existente()!;
     if (!(await excluirCartao(cartao.id))) {
-      this.aviso.set('Este cartão tem compras, então não pode ser excluído.');
+      this.aviso.set('Este cartão tem compras ou assinaturas, então não pode ser excluído.');
       return;
     }
     this.toasts.confirmar('Cartão excluído', () => salvarCartao(cartao));

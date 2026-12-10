@@ -1,0 +1,162 @@
+<div class="tela">
+  <header class="topo">
+    <a class="btn btn-icone" routerLink="/mais" aria-label="Voltar para Mais">
+      <app-icone nome="chevron-left" />
+    </a>
+    <h1>Assinaturas</h1>
+    <span></span>
+  </header>
+
+  @if (ativas().length) {
+    <section>
+      <p class="rotulo">Minha parte por mês</p>
+      <p class="valor valor-principal">{{ formatarBRL(minhaParte()) }}</p>
+      @if (total() !== minhaParte()) {
+        <p class="rotulo">
+          De <span class="valor">{{ formatarBRL(total()) }}</span> cobrados no cartão
+        </p>
+      }
+    </section>
+    <ul class="limpa card lista-card">
+      @for (linha of ativas(); track linha.assinatura.id) {
+        <li>
+          <button type="button" class="linha" (click)="abrir(linha.assinatura)">
+            <app-icone [nome]="linha.categoria.icone" />
+            <span class="linha-texto">
+              {{ linha.assinatura.descricao }}
+              <span class="rotulo bloco">Todo dia {{ linha.assinatura.dia }}</span>
+              @if (linha.dividida) {
+                <span class="pessoas">
+                  @for (s of linha.segmentos; track s.id) {
+                    @if (s.id !== EU) {
+                      <app-chip-pessoa
+                        class="rotulo"
+                        [nome]="s.nome"
+                        [cor]="s.cor"
+                        [tamanho]="18"
+                      />
+                    }
+                  }
+                </span>
+                <app-barra-divisao class="mini" [segmentos]="linha.segmentos" />
+              }
+            </span>
+            <strong class="valor">{{ formatarBRL(linha.assinatura.valorCentavos) }}</strong>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="rotulo">
+      Cada uma entra sozinha quando a fatura abre. Para criar outra, marque "Repetir todo mês" ao
+      cadastrar uma compra ou toque numa compra que já existe.
+    </p>
+  } @else {
+    <app-estado-vazio
+      titulo="Nenhuma assinatura"
+      texto='Marque "Repetir todo mês" ao cadastrar uma compra, ou toque numa compra da fatura e escolha a mesma opção.'
+    >
+      <button type="button" class="btn btn-primary" (click)="folhas.novaCompra()">
+        <app-icone nome="plus-lg" [tamanho]="16" /> Nova compra
+      </button>
+    </app-estado-vazio>
+  }
+
+  @if (encerradas().length) {
+    <section class="grupo">
+      <h2>Encerradas</h2>
+      <ul class="limpa card lista-card">
+        @for (linha of encerradas(); track linha.assinatura.id) {
+          <li>
+            <button type="button" class="linha" (click)="abrir(linha.assinatura)">
+              <span class="linha-texto">
+                {{ linha.assinatura.descricao }}
+                <span class="rotulo bloco">Até {{ formatarRef(linha.assinatura.fim!) }}</span>
+              </span>
+              <span class="valor rotulo">{{ formatarBRL(linha.assinatura.valorCentavos) }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>
+
+@if (edicao(); as a) {
+  <app-sheet [titulo]="a.fim ? a.descricao : 'Editar assinatura'" (fechado)="edicao.set(null)">
+    @if (a.fim) {
+      <p class="rotulo">
+        Encerrada em {{ formatarRef(a.fim) }}. Reativar volta a lançar a partir da fatura aberta.
+      </p>
+      <button type="button" class="btn btn-primary" (click)="reativar()">Reativar</button>
+      <button type="button" class="btn btn-perigo" (click)="excluir()">Excluir da lista</button>
+      <p class="rotulo">Excluir da lista não apaga as compras que já estão nas faturas.</p>
+    } @else {
+      <app-campo-valor
+        class="grande"
+        rotulo="Valor"
+        [centavos]="a.valorCentavos"
+        (centavosChange)="mudar({ valorCentavos: $event })"
+      />
+      <div>
+        <label class="form-label" for="assinatura-descricao">Descrição</label>
+        <input
+          #descricao
+          id="assinatura-descricao"
+          class="form-control"
+          autocomplete="off"
+          [value]="a.descricao"
+          (input)="mudar({ descricao: descricao.value })"
+        />
+      </div>
+      <div class="dupla">
+        <div>
+          <label class="form-label" for="assinatura-dia">Dia da cobrança</label>
+          <select
+            #dia
+            id="assinatura-dia"
+            class="form-select"
+            (change)="mudar({ dia: +dia.value })"
+          >
+            @for (opcao of dias; track opcao) {
+              <option [value]="opcao" [selected]="opcao === a.dia">{{ opcao }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="assinatura-categoria">Categoria</label>
+          <select
+            #categoria
+            id="assinatura-categoria"
+            class="form-select"
+            (change)="mudar({ categoriaId: categoria.value })"
+          >
+            @for (c of cadastros.categorias(); track c.id) {
+              <option [value]="c.id" [selected]="c.id === a.categoriaId">{{ c.nome }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <app-divisao-editor
+        [total]="a.valorCentavos"
+        [definicao]="a.divisao"
+        (definicaoChange)="mudarDivisao($event)"
+      />
+      <p class="rotulo">Vale para as próximas cobranças. As que já aconteceram não mudam.</p>
+      <button type="button" class="btn btn-perigo" (click)="encerrar()">Encerrar assinatura</button>
+    }
+    @if (erro()) {
+      <p class="texto-erro" role="alert">{{ erro() }}</p>
+    }
+    @if (!a.fim) {
+      <button
+        rodape
+        type="button"
+        class="btn btn-primary salvar"
+        [disabled]="!valida()"
+        (click)="salvar()"
+      >
+        Salvar
+      </button>
+    }
+  </app-sheet>
+}

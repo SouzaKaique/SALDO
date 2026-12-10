@@ -197,7 +197,7 @@ export class ImportarOfx {
         itens: com((i) => i.situacao === 'novo' && i.tipo === 'estorno'),
       },
       {
-        titulo: 'Parcelas que o app já esperava',
+        titulo: 'O app já esperava',
         itens: com((i) => i.situacao === 'prevista'),
       },
       {

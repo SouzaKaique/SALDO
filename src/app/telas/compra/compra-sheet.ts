@@ -15,7 +15,9 @@ import {
   salvarEstorno,
   sugerirCompras,
 } from '../../dados/compras.repo';
+import { criarAssinatura } from '../../dados/assinaturas.repo';
 import { consulta } from '../../dados/consulta';
+import { novoId } from '../../dados/ids';
 import { pedirArmazenamentoPermanente } from '../../dados/persistencia';
 import { refDaCompra } from '../../dominio/ciclo-fatura';
 import { dividirParcelas } from '../../dominio/compras';
@@ -64,6 +66,12 @@ export class CompraSheet implements OnInit {
   protected readonly parcelas = signal(1);
   protected readonly observacao = signal('');
   protected readonly divisao = signal<DefinicaoDivisao>(SO_MINHA);
+
+  protected readonly repetir = signal(false);
+  /** Só compra nova e à vista pode virar assinatura por aqui. */
+  protected readonly podeRepetir = computed(
+    () => this.criando() && this.tipo() === 'compra' && this.parcelas() === 1,
+  );
 
   protected readonly divisaoAberta = signal(false);
   protected readonly tentouSalvar = signal(false);
@@ -230,7 +238,7 @@ export class CompraSheet implements OnInit {
     }
   }
 
-  private gravar(): Promise<Desfazer> {
+  private async gravar(): Promise<Desfazer> {
     const comuns = {
       cartaoId: this.cartaoId(),
       descricao: this.descricao().trim(),
@@ -254,7 +262,8 @@ export class CompraSheet implements OnInit {
         this.lancamentoId,
       );
     }
-    return salvarCompra(
+    const id = this.compraId ?? novoId();
+    const desfazerCompra = await salvarCompra(
       {
         ...comuns,
         valorTotalCentavos: this.valor(),
@@ -263,8 +272,14 @@ export class CompraSheet implements OnInit {
         recorrente: false,
         ...(this.observacao().trim() ? { observacao: this.observacao().trim() } : {}),
       },
-      this.compraId,
+      id,
     );
+    if (!this.repetir() || !this.podeRepetir()) return desfazerCompra;
+    const desfazerAssinatura = await criarAssinatura(id);
+    return async () => {
+      await desfazerAssinatura();
+      await desfazerCompra();
+    };
   }
 
   private avisoFinal(): string {

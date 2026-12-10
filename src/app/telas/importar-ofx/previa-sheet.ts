@@ -36,22 +36,6 @@ const TITULOS: Record<PassoPrevia, string> = {
     .resumo .valor-principal {
       display: block;
     }
-    .marcar {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      min-height: 44px;
-    }
-    .marcar .rotulo {
-      display: block;
-    }
-    .marcar input {
-      flex: none;
-      width: 24px;
-      height: 24px;
-      margin: 0;
-      accent-color: var(--saldo-accent);
-    }
     .grupo {
       display: flex;
       flex-direction: column;

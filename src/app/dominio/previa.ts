@@ -107,7 +107,11 @@ function acompanharCompra(
 }
 
 /** Divisão em reais só serve para o total dela; em outro valor, vira a mesma proporção. */
-function naMesmaProporcao(divisao: DefinicaoDivisao, de: number, para: number): DefinicaoDivisao {
+export function naMesmaProporcao(
+  divisao: DefinicaoDivisao,
+  de: number,
+  para: number,
+): DefinicaoDivisao {
   if (divisao.modo !== 'valor' || !validarDivisao(de, divisao).ok) return divisao;
   const partes = ratear(para, calcularDivisao(de, divisao));
   return {

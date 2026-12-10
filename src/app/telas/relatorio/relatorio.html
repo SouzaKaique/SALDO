@@ -1,0 +1,151 @@
+<div class="tela">
+  <header class="topo nao-imprimir">
+    <button type="button" class="btn btn-icone" aria-label="Mês anterior" (click)="mudarMes(-1)">
+      <app-icone nome="chevron-left" />
+    </button>
+    <h1 aria-live="polite">Relatório de {{ mes() }}</h1>
+    <button type="button" class="btn btn-icone" aria-label="Próximo mês" (click)="mudarMes(1)">
+      <app-icone nome="chevron-right" />
+    </button>
+  </header>
+  <div class="so-impresso">
+    <p class="titulo-impresso">Relatório de {{ mes() }}</p>
+    <p class="rotulo">Feito pelo saldo em {{ feitoEm() }}</p>
+  </div>
+
+  @if (carregado()) {
+    <section>
+      <p class="rotulo">Saldo do mês</p>
+      <p
+        class="valor valor-principal"
+        [class.texto-ok]="saldo().atual >= 0"
+        [class.texto-erro]="saldo().atual < 0"
+      >
+        {{ formatarBRL(saldo().atual) }}
+      </p>
+      <p class="rotulo">
+        @if (temAnterior()) {
+          <span class="valor">{{ diferenca(saldo()) }}</span> em relação a {{ mesAnterior() }}.
+        } @else {
+          Sem compras em {{ mesAnterior() }} para comparar.
+        }
+        @if (comprometido()) {
+          {{ comprometido() }} da renda comprometida.
+        }
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-body">
+        <table>
+          <caption class="visually-hidden">
+            Como o saldo foi formado
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="visually-hidden">Item</span></th>
+              <th scope="col">{{ mes() }}</th>
+              @if (temAnterior()) {
+                <th scope="col">Mudança</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (linha of linhas(); track linha.nome) {
+              <tr>
+                <th scope="row">{{ linha.nome }}</th>
+                <td class="valor">{{ formatarBRL(linha.atual) }}</td>
+                @if (temAnterior()) {
+                  <td class="valor rotulo">{{ diferenca(linha) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (categorias().length) {
+      <section class="card">
+        <div class="card-body">
+          <h2>Meus gastos por categoria</h2>
+          <ul class="limpa categorias">
+            @for (c of categorias(); track c.id) {
+              <li>
+                <div class="linha-categoria">
+                  <span class="ponto" [style.background]="c.cor"></span>
+                  <span class="nome">{{ c.nome }}</span>
+                  @if (temAnterior()) {
+                    <span class="rotulo valor">{{ diferenca(c) }}</span>
+                  }
+                  <strong class="valor">{{ formatarBRL(c.atual) }}</strong>
+                </div>
+                <app-medidor class="fino" [fracao]="c.fracao" />
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    @if (maiores().length) {
+      <section class="card">
+        <div class="card-body">
+          <h2>Onde mais gastei</h2>
+          <p class="rotulo">Só a minha parte de cada compra</p>
+          <ul class="limpa maiores">
+            @for (compra of maiores(); track compra.id) {
+              <li>
+                <span class="nome">
+                  {{ compra.descricao }}
+                  <span class="rotulo">
+                    {{ formatarDiaMes(compra.data) }}
+                    @if (compra.parcela) {
+                      · {{ compra.parcela }}
+                    }
+                  </span>
+                </span>
+                <strong class="valor">{{ formatarBRL(compra.valor) }}</strong>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    @if (terceiros().length) {
+      <section class="card">
+        <div class="card-body">
+          <h2>Parte de cada pessoa</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Pessoa</th>
+                <th scope="col">Deve</th>
+                <th scope="col">Pagou</th>
+                <th scope="col">Falta</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of terceiros(); track p.id) {
+                <tr>
+                  <th scope="row"><app-chip-pessoa [nome]="p.nome" [cor]="p.cor" /></th>
+                  <td class="valor">{{ formatarBRL(p.devido) }}</td>
+                  <td class="valor">{{ formatarBRL(p.pago) }}</td>
+                  <td class="valor">{{ p.pendente ? formatarBRL(p.pendente) : 'Quitado' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    <div class="chips nao-imprimir">
+      <button type="button" class="btn btn-suave" (click)="imprimir()">
+        <app-icone nome="printer" /> Imprimir ou salvar em PDF
+      </button>
+      <a class="btn btn-texto" routerLink="/">Voltar ao Início</a>
+    </div>
+  }
+</div>

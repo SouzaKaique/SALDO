@@ -9,13 +9,13 @@
 
   @if (carregado()) {
     <section>
-      <p class="rotulo">Minha parte já lançada, {{ meses().length }} meses</p>
+      <p class="rotulo">Minha parte em parcelas e assinaturas, {{ meses().length }} meses</p>
       <app-valor-animado class="valor-principal" [centavos]="totalMinhaParte()" />
       <p class="rotulo">
         @if (temParcelas()) {
-          O saldo previsto supõe que você não compre mais nada no cartão.
+          O saldo previsto supõe que você não faça outras compras no cartão.
         } @else {
-          Nenhuma parcela lançada para depois desta fatura.
+          Nenhuma parcela ou assinatura para depois desta fatura.
         }
       </p>
     </section>
@@ -50,7 +50,7 @@
                 }
               </span>
             } @else {
-              <span class="partes rotulo">Sem parcelas</span>
+              <span class="partes rotulo">Nada lançado</span>
             }
           </button>
         </li>

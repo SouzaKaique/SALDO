@@ -65,6 +65,26 @@ export interface Compra {
   divisao: DefinicaoDivisao;
   /** Nome que o banco usa, sem o "Parcela 2/3". Só em compras que vieram do OFX. */
   memo?: string;
+  /** Cobrança mensal que gerou esta compra. */
+  assinaturaId?: string;
+}
+
+/** Compra que se repete todo mês. O app lança uma `Compra` por fatura a partir dela. */
+export interface Assinatura {
+  id: string;
+  cartaoId: string;
+  descricao: string;
+  valorCentavos: number;
+  categoriaId: string;
+  divisao: DefinicaoDivisao;
+  /** Dia do mês da cobrança. */
+  dia: number;
+  /** Última fatura em que já foi lançada. Excluir um mês não faz ele voltar. */
+  lancadaAte: Ref;
+  /** Última fatura em que vale; preenchido ao encerrar. */
+  fim?: Ref;
+  /** Nome no banco, para reconhecer a cobrança no OFX. */
+  memo?: string;
 }
 
 export type TipoLancamento = 'compra' | 'estorno' | 'pagamento';
@@ -168,6 +188,7 @@ export interface Importacao {
     lancamentos: Lancamento[];
     divisoes: Divisao[];
     faturas: Fatura[];
+    assinaturas?: Assinatura[];
   };
 }
 

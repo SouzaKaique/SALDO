@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { divisoesEntre } from '../../dados/compras.repo';
 import { consulta } from '../../dados/consulta';
+import { divisoesFuturas } from '../../dominio/assinaturas';
 import { formatarRef, somarMeses } from '../../dominio/datas';
 import { formatarBRL, somar } from '../../dominio/dinheiro';
 import { EU, Ref } from '../../dominio/modelos';
@@ -40,10 +41,20 @@ export class ParcelasFuturas {
     () => this.cadastros.carregado() && this.divisoes() !== undefined,
   );
 
+  private readonly mensais = computed(() => {
+    const inicio = this.inicio();
+    return divisoesFuturas(
+      this.cadastros.assinaturas(),
+      inicio,
+      somarMeses(inicio, MESES_MAXIMO - 1),
+    );
+  });
+
   protected readonly meses = computed(() => {
     const meses = preverMeses({
       inicio: this.inicio(),
       divisoes: this.divisoes() ?? [],
+      mensais: this.mensais(),
       rendas: this.cadastros.rendas(),
       gastosFixos: somar(this.cadastros.gastosFixos().map((gasto) => gasto.valorCentavos)),
     });

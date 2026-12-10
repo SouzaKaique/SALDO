@@ -83,8 +83,16 @@ async function comDesfazer(alvo: Alvo, acao: (antes: Foto) => Promise<void>): Pr
 /** Cria a compra ou, se o id já existir, regrava ela e todas as parcelas. */
 export async function salvarCompra(dados: DadosCompra, id = novoId()): Promise<Desfazer> {
   exigirDivisaoValida(dados.valorTotalCentavos, dados.divisao);
-  const compra: Compra = { ...dados, id };
   return comDesfazer({ compraId: id }, async (antes) => {
+    const { memo, assinaturaId } = antes.compra ?? {};
+    const compra: Compra = {
+      // O formulário não conhece estes campos; sem isto, editar apagaria o vínculo.
+      ...(memo ? { memo } : {}),
+      ...(assinaturaId ? { assinaturaId } : {}),
+      ...dados,
+      recorrente: !!(dados.assinaturaId ?? assinaturaId),
+      id,
+    };
     const vagas = await definirVagas(compra, antes);
     const linhas = montarLancamentos(compra, vagas);
 
@@ -260,7 +268,7 @@ export async function itensDaPessoa(pessoaId: string): Promise<ItemFatura[]> {
   return montarItens(lancamentos.filter((l) => l !== undefined));
 }
 
-async function montarItens(lancamentos: Lancamento[]): Promise<ItemFatura[]> {
+export async function montarItens(lancamentos: Lancamento[]): Promise<ItemFatura[]> {
   const idsCompra = [...new Set(lancamentos.flatMap((l) => l.compraId ?? []))];
   const idsLancamento = lancamentos.map((l) => l.id);
   const [compras, divisoes] = await Promise.all([

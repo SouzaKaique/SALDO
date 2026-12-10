@@ -1,3 +1,23 @@
+// Cores do tema claro. Num mixin porque a impressão também usa.
+@mixin claro {
+  color-scheme: light;
+  --saldo-bg: #f7f5f2;
+  --saldo-surface: #ffffff;
+  --saldo-surface-2: #efece7;
+  --saldo-text: #1a1920;
+  --saldo-muted: #636070;
+  --saldo-accent: #e85a24;
+  --saldo-receive: #1fa86e;
+  --saldo-warn: #c98a00;
+  --saldo-danger: #d92d3f;
+  --saldo-accent-text: #b8400f;
+  --saldo-receive-text: #0f7048;
+  --saldo-warn-text: #7f5600;
+  --saldo-danger-text: #be2031;
+  --saldo-linha: rgb(26 25 32 / 10%);
+  --saldo-logo-resto: #1a1920;
+}
+
 // Tudo que define a cara do app. Os componentes usam só estas variáveis.
 :root,
 [data-bs-theme='dark'] {
@@ -43,20 +63,5 @@
 }
 
 [data-bs-theme='light'] {
-  color-scheme: light;
-  --saldo-bg: #f7f5f2;
-  --saldo-surface: #ffffff;
-  --saldo-surface-2: #efece7;
-  --saldo-text: #1a1920;
-  --saldo-muted: #636070;
-  --saldo-accent: #e85a24;
-  --saldo-receive: #1fa86e;
-  --saldo-warn: #c98a00;
-  --saldo-danger: #d92d3f;
-  --saldo-accent-text: #b8400f;
-  --saldo-receive-text: #0f7048;
-  --saldo-warn-text: #7f5600;
-  --saldo-danger-text: #be2031;
-  --saldo-linha: rgb(26 25 32 / 10%);
-  --saldo-logo-resto: #1a1920;
+  @include claro;
 }

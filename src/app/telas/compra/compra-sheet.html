@@ -127,6 +127,20 @@
       }
     </div>
     <p class="rotulo valor previa">{{ previa() }}</p>
+    @if (podeRepetir()) {
+      <label class="marcar">
+        <input
+          #campoRepetir
+          type="checkbox"
+          [checked]="repetir()"
+          (change)="repetir.set(campoRepetir.checked)"
+        />
+        <span>
+          Repetir todo mês
+          <span class="rotulo">Entra sozinha nas próximas faturas, com a mesma divisão.</span>
+        </span>
+      </label>
+    }
   }
 
   @if (compraDoEstorno()) {
